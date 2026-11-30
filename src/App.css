@@ -1,0 +1,36 @@
+.app-shell {
+  min-height: 100vh;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  background-color: #fdf7f0;
+  background-image:
+    radial-gradient(circle at 12% -8%, #fbe3d0 0, rgba(251, 227, 208, 0) 46%),
+    radial-gradient(circle at 100% 0, #e2f2ee 0, rgba(226, 242, 238, 0) 38%);
+  background-repeat: no-repeat;
+  color: #3a2b22;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell summary::-webkit-details-marker {
+  display: none;
+}
+
+.chip-row {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
