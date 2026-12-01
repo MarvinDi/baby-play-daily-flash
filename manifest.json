@@ -1,0 +1,14 @@
+{
+  "navigationBar": {
+    "visible": true,
+    "title": "宝宝每日游戏",
+    "backgroundColor": "#fdf7f0",
+    "foregroundColor": "#3a2b22"
+  },
+  "orientation": "portrait",
+  "artifact": {
+    "title": "宝宝每日游戏",
+    "versionDescription": "按灵光官方脚手架重建：功能等价迁移、逻辑与视图分层",
+    "coverImage": "public/cover.png"
+  }
+}

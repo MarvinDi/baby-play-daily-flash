@@ -1,5 +1,5 @@
 {
-  "name": "asap-react-scaffold",
+  "name": "baby-play-daily-flash",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,7 +10,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/build.mjs",
     "build:preview": "vite build --config preview-host/vite.config.ts",
-    "check": "npm run assets:check && npm run lint && npm run typecheck && npm run test:assets && npm run test:inline-base64 && npm run test:safe-area && npm run test:database && npm run test:preview && npm run build && npm run build:preview",
+    "check": "npm run assets:check && npm run lint && npm run typecheck && npm run test:assets && npm run test:inline-base64 && npm run test:safe-area && npm run test:database && npm run test:preview && npm run test:domain && npm run build && npm run build:preview",
     "assets:check": "node scripts/check-image-assets.mjs",
     "assets:compress": "node scripts/compress-image-assets.mjs",
     "db:generate": "node scripts/db-generate.mjs",
@@ -21,6 +21,7 @@
     "test:inline-base64": "vitest run plugins/vite-plugin-block-large-inline-base64.test.ts",
     "test:safe-area": "vitest run plugins/vite-plugin-rewrite-safe-area-env.test.ts",
     "test:preview": "vitest run preview-host",
+    "test:domain": "node scripts/check-domain.mjs",
     "typecheck": "npm run typecheck:app && npm run typecheck:preview",
     "typecheck:app": "tsc -p tsconfig.typecheck.strict.json --noEmit",
     "typecheck:preview": "tsc -p preview-host/tsconfig.app.json --noEmit && tsc -p preview-host/tsconfig.node.json --noEmit",

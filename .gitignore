@@ -14,6 +14,7 @@ service/.service-integration-results
 *.local
 .local-preview/
 /flashapp-artifact.json
+lint.json
 
 # Editor directories and files
 .vscode/*
@@ -26,8 +27,5 @@ service/.service-integration-results
 *.sln
 *.sw?
 lingguang-usage.json
-manifest.json
-agent-prompts.json
-/docs/prd.md
 src/index.sandpack.css
 /deploy.sh

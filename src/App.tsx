@@ -132,22 +132,23 @@ export default function App() {
       return;
     }
     setSettingsOverride({
-      text: '已按新生日更新显示，但浏览器未能保存，刷新后会恢复默认。',
+      text: '已按新生日更新显示，但浏览器未能保存，刷新后会回到上次保存的生日。',
       isError: true,
     });
     toast('浏览器未能保存生日');
   }, [birthdayInput, today]);
 
   const handleResetBirthday = useCallback(async () => {
-    const ok = await today.reset();
-    const fallback = today.birthday;
+    const result = await today.reset();
+    // 清掉草稿，让输入框回落到「跟随已保存生日」，否则会残留恢复前的旧日期
+    setBirthdayDraft(null);
     setSettingsOverride({
-      text: ok
-        ? `已恢复默认生日${fallback !== null ? ` ${formatDateCN(fallback)}` : ''}。`
+      text: result.ok
+        ? `已恢复默认生日 ${formatDateCN(result.date)}。`
         : '已按默认生日更新显示，但浏览器未能保存，刷新后会恢复原生日。',
-      isError: !ok,
+      isError: !result.ok,
     });
-    toast(ok ? '已恢复默认生日' : '浏览器未能保存，刷新后会恢复原生日');
+    toast(result.ok ? '已恢复默认生日' : '浏览器未能保存，刷新后会恢复原生日');
   }, [today]);
 
   const openSettings = useCallback(() => {

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "prompts": [
+    "结合技能 /lingguang-flash-apps ，并参考项目代码与文档，完成以下任务：\n\n1. 理解项目的目的与目标\n2. 评估当前项目状态\n3. 分析下一步的工作计划\n\n4. 分配合适数量的sub-agent并行完成工作计划\n5. 验收后提交到GitHub的main分支\n\n请基于项目代码和文档的实际内容进行分析。"
+  ]
+}

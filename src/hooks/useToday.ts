@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { todayLocal } from '@/domain/date';
-import type { TodayGameState } from '@/domain/today';
+import type { SaveBirthdayResult, TodayGameState } from '@/domain/today';
 import { loadBirthday, loadTodayGame, resetBirthday, saveBirthday, swapToday } from '@/domain/today';
 
 export type BirthdaySaveStatus = 'saved' | 'unsaved' | 'invalid';
@@ -12,7 +12,7 @@ export type UseTodayResult = {
   state: TodayGameState | null;
   swap: () => Promise<{ ok: boolean; title: string }>;
   save: (value: string) => Promise<{ status: BirthdaySaveStatus; date: Date | null }>;
-  reset: () => Promise<boolean>;
+  reset: () => Promise<SaveBirthdayResult>;
 };
 
 export function useToday(dateKey: string): UseTodayResult {
@@ -81,7 +81,7 @@ export function useToday(dateKey: string): UseTodayResult {
     const result = await resetBirthday(todayLocal());
     setBirthday(result.date);
     setBirthdayMessage('');
-    return result.ok;
+    return result;
   }, []);
 
   return { ready, birthday, birthdayMessage, state, swap, save, reset };
