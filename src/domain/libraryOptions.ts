@@ -1,4 +1,4 @@
-import { monthLabel } from './date';
+import { MONTH_BUCKET_COUNT, monthLabel } from './date';
 import { LIB_CATEGORIES } from './game';
 import { NO_MATERIAL } from './library';
 import { DURATION_BUCKETS } from './library';
@@ -9,7 +9,7 @@ export const ALL_OPTION: FilterOption = { value: 'all', label: '全部' };
 
 export const MONTH_OPTIONS: FilterOption[] = [
   ALL_OPTION,
-  ...Array.from({ length: 12 }, (_, bucket) => ({
+  ...Array.from({ length: MONTH_BUCKET_COUNT }, (_, bucket) => ({
     value: String(bucket),
     label: monthLabel(bucket),
   })),

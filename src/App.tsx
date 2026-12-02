@@ -173,6 +173,7 @@ export default function App() {
               filters={library.filters}
               active={library.active}
               onSelect={library.toggleFilter}
+              onSelectSingle={library.selectFilter}
               onClear={library.clear}
             />
           ) : null}

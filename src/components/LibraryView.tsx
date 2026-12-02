@@ -11,29 +11,32 @@ type LibraryViewProps = {
   filters: LibraryFilters;
   active: boolean;
   onSelect: (group: keyof LibraryFilters, value: string) => void;
+  onSelectSingle: (group: keyof LibraryFilters, value: string) => void;
   onClear: () => void;
 };
 
-export function LibraryView({ games, results, filters, active, onSelect, onClear }: LibraryViewProps) {
+export function LibraryView({ games, results, filters, active, onSelect, onSelectSingle, onClear }: LibraryViewProps) {
   return (
     <div data-testid="library-view" className="mt-5 pb-4">
       <section className="rounded-3xl border border-[#f0e4d6] bg-white/80 px-4 py-3">
         <FilterRow
           label="月龄"
           group="month"
+          mode="single"
           options={MONTH_OPTIONS}
           values={filters.month}
           onSelect={(value) => {
-            onSelect('month', value);
+            onSelectSingle('month', value);
           }}
         />
         <FilterRow
           label="类型"
           group="category"
+          mode="single"
           options={CATEGORY_OPTIONS}
           values={filters.category}
           onSelect={(value) => {
-            onSelect('category', value);
+            onSelectSingle('category', value);
           }}
         />
         <details data-testid="more-filters" className="group mt-3 border-t border-dashed border-[#f0e4d6] pt-1">
@@ -50,6 +53,7 @@ export function LibraryView({ games, results, filters, active, onSelect, onClear
             <FilterRow
               label="来源"
               group="source"
+              mode="multi"
               options={SOURCE_OPTIONS}
               values={filters.source}
               onSelect={(value) => {
@@ -59,6 +63,7 @@ export function LibraryView({ games, results, filters, active, onSelect, onClear
             <FilterRow
               label="道具"
               group="material"
+              mode="multi"
               options={MATERIAL_OPTIONS}
               values={filters.material}
               onSelect={(value) => {
@@ -68,6 +73,7 @@ export function LibraryView({ games, results, filters, active, onSelect, onClear
             <FilterRow
               label="时长"
               group="duration"
+              mode="multi"
               options={DURATION_OPTIONS}
               values={filters.duration}
               onSelect={(value) => {

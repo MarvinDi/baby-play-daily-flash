@@ -1,21 +1,34 @@
 type FilterOption = { value: string; label: string };
 
+type FilterMode = 'single' | 'multi';
+
 type FilterRowProps = {
   label: string;
   group: string;
   options: FilterOption[];
   values: string[];
+  mode: FilterMode;
   onSelect: (value: string) => void;
 };
 
-export function FilterRow({ label, group, options, values, onSelect }: FilterRowProps) {
+function isActive(option: FilterOption, values: string[], mode: FilterMode): boolean {
+  // 「全部」在空集合时高亮；单选维度只可能有一个值
+  if (option.value === 'all') {
+    return values.length === 0;
+  }
+  if (mode === 'single') {
+    return values[0] === option.value;
+  }
+  return values.indexOf(option.value) !== -1;
+}
+
+export function FilterRow({ label, group, options, values, mode, onSelect }: FilterRowProps) {
   return (
     <div className="mt-3">
       <p className="px-1 text-[11px] font-medium tracking-wide text-[#a5947f]">{label}</p>
       <div className="chip-row mt-1.5 flex gap-2 overflow-x-auto pb-1">
         {options.map((option) => {
-          // 「全部」在空集合时高亮；已选值用 aria-pressed 表达多选状态
-          const active = option.value === 'all' ? values.length === 0 : values.indexOf(option.value) !== -1;
+          const active = isActive(option, values, mode);
           return (
             <button
               key={option.value}
