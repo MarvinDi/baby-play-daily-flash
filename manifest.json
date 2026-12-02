@@ -8,7 +8,7 @@
   "orientation": "portrait",
   "artifact": {
     "title": "宝宝每日游戏",
-    "versionDescription": "首个发布版：今日主推与换一个、打卡与本周记录、96 条游戏库支持五维筛选",
+    "versionDescription": "0-36 月龄 240 条游戏库，月龄与类型单选筛选，内置生日日期选择面板",
     "coverImage": "public/cover.png"
   }
 }
