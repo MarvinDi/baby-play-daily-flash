@@ -8,7 +8,7 @@
   "orientation": "portrait",
   "artifact": {
     "title": "宝宝每日游戏",
-    "versionDescription": "按灵光官方脚手架重建：功能等价迁移、逻辑与视图分层",
+    "versionDescription": "首个发布版：今日主推与换一个、打卡与本周记录、96 条游戏库支持五维筛选",
     "coverImage": "public/cover.png"
   }
 }

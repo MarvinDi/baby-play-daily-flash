@@ -25,4 +25,3 @@ runtime.subscribe((muted) => {
 export { Howl, Howler };
 
 export { isMuted, onMuteChange };
-export { getAudioState } from './audioRuntime';

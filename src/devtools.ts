@@ -1,7 +1,6 @@
 import { calcAge, parseDateKey } from '@/domain/date';
 import { allGames, poolFor } from '@/domain/game';
 import { filterGames, EMPTY_FILTERS } from '@/domain/library';
-import { getAudioState } from '@/lib/audioRuntime';
 import { storageBackend } from '@/domain/storage';
 
 type DevtoolsWindow = {
@@ -33,7 +32,7 @@ export function installDevtools(): void {
     allGames: () => allGames().length,
     poolFor: (bucket) => poolFor(bucket).length,
     filter: (filters) => filterGames(allGames(), { ...EMPTY_FILTERS, ...filters }).length,
-    audioState: () => getAudioState(),
+    audioState: () => ({ muted: window.__FLASH_APP_AUDIO__?.getMuted() ?? false }),
     storageBackend: () => storageBackend(),
   };
 }
