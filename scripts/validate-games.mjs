@@ -1,19 +1,26 @@
-// 零依赖内容校验：直接解析 src/data/games.ts 里的数组字面量
+// 零依赖内容校验：解析 src/data/games 下的数组字面量并核对月龄桶、来源与字段完整性。
 import fs from 'node:fs';
 import path from 'node:path';
 
-const file = path.resolve(process.cwd(), 'src/data/games.ts');
-const raw = fs.readFileSync(file, 'utf8');
-const start = raw.indexOf('[');
-const end = raw.lastIndexOf(']');
-if (start === -1 || end === -1 || end <= start) {
-  console.error('无法定位 GAMES 数组');
-  process.exit(1);
-}
+const files = [
+  'src/data/games/core.ts',
+  'src/data/games/toddler-12-18.ts',
+  'src/data/games/toddler-18-24.ts',
+  'src/data/games/toddler-24-30.ts',
+  'src/data/games/toddler-30-36.ts',
+];
 
-const arrayText = raw.slice(start, end + 1);
-// 数据文件是纯数组字面量，本地构建期解析即可
-const games = new Function(`return ${arrayText}`)();
+function loadGames(relativePath) {
+  const file = path.resolve(process.cwd(), relativePath);
+  const raw = fs.readFileSync(file, 'utf8');
+  // 用 "= [" 定位赋值右侧的数组，避免被 `Game[]` 类型注解中的方括号误导
+  const marker = raw.indexOf('= [');
+  const end = raw.lastIndexOf('];');
+  if (marker === -1 || end === -1 || end <= marker) {
+    throw new Error(`无法定位数组：${relativePath}`);
+  }
+  return new Function(`return ${raw.slice(marker + 2, end + 1)}`)();
+}
 
 const ALLOWED_SOURCES = [
   '美国儿科学会（AAP）. Healthy Children: Tummy Time. HealthyChildren.org.',
@@ -24,18 +31,27 @@ const ALLOWED_SOURCES = [
 ];
 
 const CATEGORIES = ['大动作', '精细动作', '语言沟通', '认知与感官', '社交情感'];
+const DURATIONS = [3, 4, 5, 10];
+const BUCKET_LIMITS = { first: 0, infantEnd: 11, last: 35 };
 const errors = [];
-
-if (!Array.isArray(games)) {
-  errors.push('GAMES 不是数组');
-}
-if (games.length !== 96) {
-  errors.push(`条目总数应为 96，实际 ${games.length}`);
-}
-
 const buckets = {};
+const categoryCount = {};
 const ids = new Set();
 const titles = new Set();
+
+let games = [];
+for (const file of files) {
+  const chunk = loadGames(file);
+  if (!Array.isArray(chunk)) {
+    errors.push(`${file} 不是数组`);
+    continue;
+  }
+  games = games.concat(chunk);
+}
+
+function expectedCount(bucket) {
+  return bucket <= BUCKET_LIMITS.infantEnd ? 8 : 6;
+}
 
 for (const game of games) {
   const label = typeof game?.id === 'string' ? game.id : '(无 id)';
@@ -55,19 +71,24 @@ for (const game of games) {
   if (endMonth !== startMonth + 1) {
     errors.push(`monthRange 不是单月区间：${label}`);
   }
+  if (!Number.isInteger(startMonth) || startMonth < BUCKET_LIMITS.first || startMonth > BUCKET_LIMITS.last) {
+    errors.push(`monthRange 超出 0-35：${label} / ${startMonth}`);
+  }
   if (!CATEGORIES.includes(game.category)) {
     errors.push(`category 非法：${label} / ${game.category}`);
+  } else {
+    categoryCount[game.category] = (categoryCount[game.category] ?? 0) + 1;
   }
   if (!ALLOWED_SOURCES.includes(game.source)) {
     errors.push(`source 不在白名单：${label} / ${game.source}`);
   }
-  if (!Array.isArray(game.steps) || game.steps.length === 0) {
-    errors.push(`steps 为空：${label}`);
+  if (!Array.isArray(game.steps) || game.steps.length !== 3) {
+    errors.push(`steps 应为 3 条：${label}`);
   } else if (!game.steps.every((step) => typeof step === 'string' && step.trim() !== '')) {
     errors.push(`steps 含空字符串：${label}`);
   }
-  if (typeof game.durationMin !== 'number' || game.durationMin <= 0) {
-    errors.push(`durationMin 非法：${label}`);
+  if (!DURATIONS.includes(game.durationMin)) {
+    errors.push(`durationMin 应为 3/4/5/10：${label} / ${game.durationMin}`);
   }
   for (const field of ['title', 'ability', 'materials', 'safety', 'source', 'why']) {
     if (typeof game[field] !== 'string' || game[field].trim() === '') {
@@ -80,15 +101,22 @@ for (const game of games) {
   titles.add(game.title);
 }
 
-for (let bucket = 0; bucket < 12; bucket += 1) {
-  if (buckets[bucket] !== 8) {
-    errors.push(`月龄桶 ${bucket} 应有 8 条，实际 ${buckets[bucket] ?? 0}`);
+const expectedTotal = 12 * 8 + 24 * 6;
+if (games.length !== expectedTotal) {
+  errors.push(`条目总数应为 ${expectedTotal}，实际 ${games.length}`);
+}
+
+for (let bucket = BUCKET_LIMITS.first; bucket <= BUCKET_LIMITS.last; bucket += 1) {
+  const count = buckets[bucket] ?? 0;
+  if (count !== expectedCount(bucket)) {
+    errors.push(`月龄桶 ${bucket} 应有 ${expectedCount(bucket)} 条，实际 ${count}`);
   }
 }
 
-const categoryCount = {};
-for (const game of games) {
-  categoryCount[game.category] = (categoryCount[game.category] ?? 0) + 1;
+for (const category of CATEGORIES) {
+  if ((categoryCount[category] ?? 0) === 0) {
+    errors.push(`分类无内容：${category}`);
+  }
 }
 
 console.log('总数:', games.length);
