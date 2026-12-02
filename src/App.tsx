@@ -4,16 +4,10 @@ import { AppHeader } from '@/components/AppHeader';
 import { LibraryView } from '@/components/LibraryView';
 import { TodayView } from '@/components/TodayView';
 import { ViewSwitch, type ViewName } from '@/components/ViewSwitch';
-import {
-  dateKeyOf,
-  daysBetween,
-  formatChineseDate,
-  formatDateCN,
-  parseDateKey,
-  todayLocal,
-} from '@/domain/date';
+import { dateKeyOf, daysBetween, formatChineseDate, formatDateCN, parseDateKey, todayLocal } from '@/domain/date';
 import { ageHints, describeAge, emptyCopy } from '@/domain/today';
 import { installDevtools } from '@/devtools';
+import { playCheckinChime } from '@/lib/feedback';
 import { useDateKey } from '@/hooks/useDateKey';
 import { useLibrary } from '@/hooks/useLibrary';
 import { useRecords } from '@/hooks/useRecords';
@@ -95,6 +89,9 @@ export default function App() {
       toast('浏览器未能保存打卡，刷新后会丢失');
       return;
     }
+    if (result === 'added') {
+      void playCheckinChime();
+    }
     toast(result === 'added' ? '打卡成功，再点一次可以取消' : '已取消今天的打卡');
   }, [game, records]);
 
@@ -143,9 +140,7 @@ export default function App() {
     // 清掉草稿，让输入框回落到「跟随已保存生日」，否则会残留恢复前的旧日期
     setBirthdayDraft(null);
     setSettingsOverride({
-      text: result.ok
-        ? `已恢复默认生日 ${formatDateCN(result.date)}。`
-        : '已按默认生日更新显示，但浏览器未能保存，刷新后会恢复原生日。',
+      text: result.ok ? `已恢复默认生日 ${formatDateCN(result.date)}。` : '已按默认生日更新显示，但浏览器未能保存，刷新后会恢复原生日。',
       isError: !result.ok,
     });
     toast(result.ok ? '已恢复默认生日' : '浏览器未能保存，刷新后会恢复原生日');
@@ -162,8 +157,7 @@ export default function App() {
   const ageText = state !== null ? describeAge(state.age, state.bucket) : '正在计算月龄…';
   const dateText = useMemo(() => formatChineseDate(parseDateKey(dateKey) ?? todayLocal()), [dateKey]);
   const hint = state !== null ? ageHints(state.age, state.birthday) : '';
-  const empty =
-    state !== null ? emptyCopy(state.age) : { title: '正在加载', text: '正在读取本地内容…' };
+  const empty = state !== null ? emptyCopy(state.age) : { title: '正在加载', text: '正在读取本地内容…' };
 
   return (
     <div id="container" className="app-shell min-h-screen">
@@ -178,7 +172,7 @@ export default function App() {
               results={library.results}
               filters={library.filters}
               active={library.active}
-              onSelect={library.setFilter}
+              onSelect={library.toggleFilter}
               onClear={library.clear}
             />
           ) : null}

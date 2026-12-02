@@ -1,6 +1,7 @@
 import { monthLabel } from './date';
 import { LIB_CATEGORIES } from './game';
 import { NO_MATERIAL } from './library';
+import { DURATION_BUCKETS } from './library';
 
 export type FilterOption = { value: string; label: string };
 
@@ -14,10 +15,7 @@ export const MONTH_OPTIONS: FilterOption[] = [
   })),
 ];
 
-export const CATEGORY_OPTIONS: FilterOption[] = [
-  ALL_OPTION,
-  ...LIB_CATEGORIES.map((category) => ({ value: category, label: category })),
-];
+export const CATEGORY_OPTIONS: FilterOption[] = [ALL_OPTION, ...LIB_CATEGORIES.map((category) => ({ value: category, label: category }))];
 
 export const SOURCE_OPTIONS: FilterOption[] = [
   ALL_OPTION,
@@ -28,7 +26,6 @@ export const SOURCE_OPTIONS: FilterOption[] = [
   { value: 'other', label: '其他机构' },
 ];
 
-export const MATERIAL_OPTIONS: FilterOption[] = [
-  ALL_OPTION,
-  { value: NO_MATERIAL, label: '仅看无需道具' },
-];
+export const MATERIAL_OPTIONS: FilterOption[] = [ALL_OPTION, { value: NO_MATERIAL, label: '仅看无需道具' }];
+
+export const DURATION_OPTIONS: FilterOption[] = [ALL_OPTION, ...DURATION_BUCKETS.map((bucket) => ({ value: bucket.key, label: bucket.label }))];

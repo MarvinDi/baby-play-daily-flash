@@ -25,10 +25,7 @@ export function useRecords(dateKey: string): UseRecordsResult {
   useEffect(() => {
     aliveRef.current = true;
     void (async () => {
-      const [dayCheckins, dayTooHard] = await Promise.all([
-        readCheckin(dateKey),
-        readTooHard(dateKey),
-      ]);
+      const [dayCheckins, dayTooHard] = await Promise.all([readCheckin(dateKey), readTooHard(dateKey)]);
       if (!aliveRef.current) {
         return;
       }

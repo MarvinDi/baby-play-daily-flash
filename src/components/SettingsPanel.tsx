@@ -10,20 +10,9 @@ type SettingsPanelProps = {
   onReset: () => void;
 };
 
-export function SettingsPanel({
-  value,
-  max,
-  message,
-  isError,
-  onChange,
-  onSave,
-  onReset,
-}: SettingsPanelProps) {
+export function SettingsPanel({ value, max, message, isError, onChange, onSave, onReset }: SettingsPanelProps) {
   return (
-    <details
-      data-testid="settings-panel"
-      className="group mt-5 rounded-3xl border border-[#f0e4d6] bg-white/80 px-4 py-1"
-    >
+    <details data-testid="settings-panel" className="group mt-5 rounded-3xl border border-[#f0e4d6] bg-white/80 px-4 py-1">
       <summary
         data-testid="settings-toggle"
         className="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-2 py-3 text-[13px] font-medium text-[#3a2b22]"
@@ -32,10 +21,7 @@ export function SettingsPanel({
           <CalendarDays aria-hidden="true" className="h-4 w-4 text-[#b9a390]" />
           设置宝宝生日
         </span>
-        <span
-          aria-hidden="true"
-          className="text-[#b9a390] transition-transform duration-200 group-open:rotate-180"
-        >
+        <span aria-hidden="true" className="text-[#b9a390] transition-transform duration-200 group-open:rotate-180">
           ▾
         </span>
       </summary>
@@ -76,10 +62,7 @@ export function SettingsPanel({
         <p
           data-testid="settings-message"
           aria-live="polite"
-          className={[
-            'mt-2.5 min-h-[18px] text-[12px] leading-relaxed',
-            isError ? 'text-[#b84a35]' : 'text-[#6f9c8f]',
-          ].join(' ')}
+          className={['mt-2.5 min-h-[18px] text-[12px] leading-relaxed', isError ? 'text-[#b84a35]' : 'text-[#6f9c8f]'].join(' ')}
         >
           {message}
         </p>

@@ -14,11 +14,7 @@ const ITEMS: Array<{ value: ViewName; label: string; testId: string }> = [
 
 export function ViewSwitch({ view, onChange }: ViewSwitchProps) {
   return (
-    <div
-      role="tablist"
-      aria-label="视图切换"
-      className="mt-5 grid grid-cols-2 gap-1 rounded-full border border-[#f0e4d6] bg-white/70 p-1 backdrop-blur"
-    >
+    <div role="tablist" aria-label="视图切换" className="mt-5 grid grid-cols-2 gap-1 rounded-full border border-[#f0e4d6] bg-white/70 p-1 backdrop-blur">
       {ITEMS.map((item) => {
         const active = item.value === view;
         return (
@@ -41,9 +37,7 @@ export function ViewSwitch({ view, onChange }: ViewSwitchProps) {
                 className="absolute inset-0 rounded-full bg-[#3a2b22] shadow-[0_6px_16px_rgba(58,43,34,0.24)]"
               />
             ) : null}
-            <span className={active ? 'relative text-white' : 'relative text-[#6f5c4f]'}>
-              {item.label}
-            </span>
+            <span className={active ? 'relative text-white' : 'relative text-[#6f5c4f]'}>{item.label}</span>
           </button>
         );
       })}

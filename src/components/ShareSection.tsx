@@ -29,9 +29,7 @@ export function ShareSection({ game, ageText, onResult }: ShareSectionProps) {
   return (
     <section className="mt-5 rounded-3xl border border-[#f0e4d6] bg-white/80 px-4 py-4">
       <h2 className="text-[13px] font-semibold text-[#3a2b22]">分享给家人</h2>
-      <p className="mt-1 text-[12px] leading-relaxed text-[#9a887a]">
-        把今天的游戏发给家人，一起陪宝宝玩；分享面板不可用时会自动复制文案。
-      </p>
+      <p className="mt-1 text-[12px] leading-relaxed text-[#9a887a]">把今天的游戏发给家人，一起陪宝宝玩；分享面板不可用时会自动复制文案。</p>
       <button
         type="button"
         data-testid="btn-share"

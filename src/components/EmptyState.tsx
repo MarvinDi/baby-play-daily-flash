@@ -7,19 +7,9 @@ type EmptyStateProps = {
   actionTestId?: string;
 };
 
-export function EmptyState({
-  title,
-  text,
-  actionLabel,
-  onAction,
-  testId = 'empty-state',
-  actionTestId = 'empty-action',
-}: EmptyStateProps) {
+export function EmptyState({ title, text, actionLabel, onAction, testId = 'empty-state', actionTestId = 'empty-action' }: EmptyStateProps) {
   return (
-    <section
-      data-testid={testId}
-      className="mt-5 rounded-[24px] border border-dashed border-[#e6d6c6] bg-white/70 px-5 py-8 text-center"
-    >
+    <section data-testid={testId} className="mt-5 rounded-[24px] border border-dashed border-[#e6d6c6] bg-white/70 px-5 py-8 text-center">
       <p className="text-[15px] font-semibold text-[#3a2b22]">{title}</p>
       <p className="mt-2 text-[13px] leading-relaxed text-[#8f7b6b]">{text}</p>
       {actionLabel !== undefined && actionLabel !== '' && onAction !== undefined ? (

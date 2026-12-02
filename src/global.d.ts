@@ -599,14 +599,10 @@ declare global {
       getStockPrice: (options: LingguangStockPriceOptions) => Promise<LingguangStockPriceResult | null>;
 
       /** 查询股票 K 线数据。 */
-      getStockCandlestickData: (
-        options: LingguangStockCandlestickOptions,
-      ) => Promise<LingguangStockCandlestickResult | null>;
+      getStockCandlestickData: (options: LingguangStockCandlestickOptions) => Promise<LingguangStockCandlestickResult | null>;
 
       /** 查询贵金属行情数据。 */
-      getPreciousMetalPrice: (
-        options: LingguangPreciousMetalPriceOptions,
-      ) => Promise<LingguangPreciousMetalPriceResult | null>;
+      getPreciousMetalPrice: (options: LingguangPreciousMetalPriceOptions) => Promise<LingguangPreciousMetalPriceResult | null>;
 
       /**
        * 探索式UI生成 - 根据查询生成交互式HTML（支持流式渲染）

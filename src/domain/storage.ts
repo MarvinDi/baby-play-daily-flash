@@ -60,6 +60,9 @@ export async function writeObject(key: string, value: StoredObject): Promise<boo
   }
 }
 
+/** 仅供调试与自测：当前生效的存储后端，不提供修改入口。 */
+export const storageBackend = (): 'host' | 'local' => (platformStorage() !== null ? 'host' : 'local');
+
 export const storageKeys = {
   birthday: 'birthday',
   offset: (dateKey: string) => `offset:${dateKey}`,

@@ -1,6 +1,8 @@
 import { calcAge, parseDateKey } from '@/domain/date';
 import { allGames, poolFor } from '@/domain/game';
 import { filterGames, EMPTY_FILTERS } from '@/domain/library';
+import { getAudioState } from '@/lib/audioRuntime';
+import { storageBackend } from '@/domain/storage';
 
 type DevtoolsWindow = {
   __bpd?: {
@@ -8,6 +10,8 @@ type DevtoolsWindow = {
     allGames: () => number;
     poolFor: (bucket: number) => number;
     filter: (filters: Partial<typeof EMPTY_FILTERS>) => number;
+    audioState: () => { muted: boolean };
+    storageBackend: () => 'host' | 'local';
   };
 };
 
@@ -29,5 +33,7 @@ export function installDevtools(): void {
     allGames: () => allGames().length,
     poolFor: (bucket) => poolFor(bucket).length,
     filter: (filters) => filterGames(allGames(), { ...EMPTY_FILTERS, ...filters }).length,
+    audioState: () => getAudioState(),
+    storageBackend: () => storageBackend(),
   };
 }

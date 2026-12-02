@@ -29,7 +29,7 @@ try {
 
   const { calcAge, parseDateKey, bucketOf, dateKeyOf } = await load('date.ts');
   const { allGames, poolFor, isValidGame, pickGame } = await load('game.ts');
-  const { filterGames, EMPTY_FILTERS, sortGames } = await load('library.ts');
+  const { filterGames, EMPTY_FILTERS, emptyFilters, sortGames, matchesDuration, DURATION_BUCKETS } = await load('library.ts');
 
   let failed = 0;
   const check = (name, ok, detail) => {
@@ -61,24 +61,89 @@ try {
   check('缺字段条目被剔除', isValidGame({ id: 'bad', monthRange: [0, 1] }) === false);
   check('跨月区间被接受', isValidGame({ ...games[0], monthRange: [4, 6] }) === true);
 
-  const big = filterGames(games, { ...EMPTY_FILTERS, category: '大动作' });
+  const big = filterGames(games, { ...EMPTY_FILTERS, category: ['大动作'] });
   check('类型=大动作 28 条', big.length === 28, String(big.length));
 
-  const big45 = filterGames(games, { ...EMPTY_FILTERS, category: '大动作', month: '4' });
+  const big45 = filterGames(games, { ...EMPTY_FILTERS, category: ['大动作'], month: ['4'] });
   check('大动作 + 4-5 月 2 条', big45.length === 2, String(big45.length));
 
-  const who = filterGames(games, { ...EMPTY_FILTERS, source: 'who' });
+  const who = filterGames(games, { ...EMPTY_FILTERS, source: ['who'] });
   check(
     '来源=世界卫生组织 全部命中',
     who.length > 0 && who.every((game) => /世界卫生组织|WHO/i.test(game.source)),
     String(who.length),
   );
 
-  const aap = filterGames(games, { ...EMPTY_FILTERS, source: 'aap' });
+  const aap = filterGames(games, { ...EMPTY_FILTERS, source: ['aap'] });
   check(
     '来源=美国儿科学会 全部命中',
     aap.length > 0 && aap.every((game) => /美国儿科学会|AAP/i.test(game.source)),
     String(aap.length),
+  );
+
+  const noMaterial = filterGames(games, { ...EMPTY_FILTERS, material: ['no-material'] });
+  check(
+    '道具=仅看无需道具 全部命中',
+    noMaterial.length > 0 && noMaterial.every((game) => game.materials.indexOf('无需道具') !== -1),
+    String(noMaterial.length),
+  );
+
+  const month4 = filterGames(games, { ...EMPTY_FILTERS, month: ['4'] });
+  check('月龄=4 月 8 条', month4.length === 8, String(month4.length));
+
+  const month45 = filterGames(games, { ...EMPTY_FILTERS, month: ['4', '5'] });
+  check(
+    '同维 OR：4 月 + 5 月 16 条',
+    month45.length === month4.length + filterGames(games, { ...EMPTY_FILTERS, month: ['5'] }).length,
+    String(month45.length),
+  );
+
+  const cat23 = filterGames(games, { ...EMPTY_FILTERS, category: ['精细动作', '认知与感官'] });
+  check(
+    '同维 OR：精细动作 + 认知与感官 41 条',
+    cat23.length === filterGames(games, { ...EMPTY_FILTERS, category: ['精细动作'] }).length +
+      filterGames(games, { ...EMPTY_FILTERS, category: ['认知与感官'] }).length,
+    String(cat23.length),
+  );
+
+  const cross = filterGames(games, { ...EMPTY_FILTERS, month: ['4', '5'], category: ['大动作'] });
+  check(
+    '跨维 AND：大动作 + 4/5 月 5 条',
+    cross.length === 5 && cross.every((game) => game.category === '大动作' && ['4', '5'].indexOf(String(game.monthRange[0])) !== -1),
+    String(cross.length),
+  );
+
+  const empty = filterGames(games, emptyFilters());
+  check('空集合 = 全部 96 条', empty.length === 96, String(empty.length));
+
+  const le3 = filterGames(games, { ...EMPTY_FILTERS, duration: ['le3'] });
+  const eq4 = filterGames(games, { ...EMPTY_FILTERS, duration: ['eq4'] });
+  const ge5 = filterGames(games, { ...EMPTY_FILTERS, duration: ['ge5'] });
+  const allDuration = filterGames(games, { ...EMPTY_FILTERS, duration: DURATION_BUCKETS.map((bucket) => bucket.key) });
+  check(
+    '时长三桶 17 / 49 / 30 条',
+    le3.length === 17 && eq4.length === 49 && ge5.length === 30,
+    [le3.length, eq4.length, ge5.length].join('/'),
+  );
+  check(
+    '时长三桶并集等于全量 96 条',
+    allDuration.length === 96 && le3.length + eq4.length + ge5.length === 96,
+    String(allDuration.length),
+  );
+  check(
+    '时长 5 分钟及以上 含 5 与 10 分钟条目',
+    ge5.every((game) => game.durationMin === 5 || game.durationMin === 10) && ge5.some((game) => game.durationMin === 10),
+    'max=' + String(Math.max(...ge5.map((game) => game.durationMin))),
+  );
+  check(
+    '时长多选 OR：3 分钟以内 + 4 分钟 66 条',
+    filterGames(games, { ...EMPTY_FILTERS, duration: ['le3', 'eq4'] }).length === 66,
+    String(filterGames(games, { ...EMPTY_FILTERS, duration: ['le3', 'eq4'] }).length),
+  );
+  check(
+    '时长非法值不命中任何条目',
+    filterGames(games, { ...EMPTY_FILTERS, duration: ['unknown'] }).length === 0 &&
+      matchesDuration(games[0], ['unknown']) === false,
   );
 
   const sorted = sortGames(games);

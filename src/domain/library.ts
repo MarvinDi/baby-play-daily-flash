@@ -1,18 +1,19 @@
 import { LIB_CATEGORIES, type Game } from './game';
 
+/** 每个维度都是「已选值集合」：空数组 = 全部，多个值之间取并集（同维 OR）。 */
 export type LibraryFilters = {
-  month: string;
-  category: string;
-  source: string;
-  material: string;
+  month: string[];
+  category: string[];
+  source: string[];
+  material: string[];
+  duration: string[];
 };
 
-export const EMPTY_FILTERS: LibraryFilters = {
-  month: 'all',
-  category: 'all',
-  source: 'all',
-  material: 'all',
-};
+export function emptyFilters(): LibraryFilters {
+  return { month: [], category: [], source: [], material: [], duration: [] };
+}
+
+export const EMPTY_FILTERS: LibraryFilters = emptyFilters();
 
 export const NO_MATERIAL = 'no-material';
 export const OTHER_SOURCE_KEY = 'other';
@@ -39,21 +40,38 @@ function matchesSource(game: Game, key: string): boolean {
   return source ? source.pattern.test(game.source) : true;
 }
 
+/** 时长分桶：3 分钟以内 / 4 分钟 / 5 分钟及以上（含 5 与 10 分钟条目）。 */
+export const DURATION_BUCKETS: Array<{ key: string; label: string; test: (minutes: unknown) => boolean }> = [
+  { key: 'le3', label: '3 分钟以内', test: (minutes) => typeof minutes === 'number' && minutes > 0 && minutes <= 3 },
+  { key: 'eq4', label: '4 分钟', test: (minutes) => minutes === 4 },
+  { key: 'ge5', label: '5 分钟及以上', test: (minutes) => typeof minutes === 'number' && minutes >= 5 },
+];
+
+export function matchesDuration(game: Game, keys: string[]): boolean {
+  if (keys.length === 0) {
+    return true;
+  }
+  return DURATION_BUCKETS.some((bucket) => keys.indexOf(bucket.key) !== -1 && bucket.test(game.durationMin));
+}
+
 export function matchesFilters(game: Game, filters: LibraryFilters): boolean {
-  if (filters.month !== 'all' && String(game.monthRange[0]) !== filters.month) {
+  // 同维 OR：某维选了多个值时命中任意一个即通过；空数组表示「全部」
+  if (filters.month.length > 0 && filters.month.indexOf(String(game.monthRange[0])) === -1) {
     return false;
   }
-  if (filters.category !== 'all') {
-    const category = normalizeCategory(game.category);
-    // 「未分类」只在一个条目的分类确实非法时才可能被选中
-    if (category !== filters.category) {
+  if (filters.category.length > 0 && filters.category.indexOf(normalizeCategory(game.category)) === -1) {
+    return false;
+  }
+  if (filters.source.length > 0 && !filters.source.some((key) => matchesSource(game, key))) {
+    return false;
+  }
+  if (filters.material.length > 0) {
+    const noMaterial = game.materials.indexOf('无需道具') !== -1;
+    if (!filters.material.some((key) => (key === NO_MATERIAL ? noMaterial : !noMaterial))) {
       return false;
     }
   }
-  if (filters.source !== 'all' && !matchesSource(game, filters.source)) {
-    return false;
-  }
-  if (filters.material !== 'all' && game.materials.indexOf('无需道具') === -1) {
+  if (!matchesDuration(game, filters.duration)) {
     return false;
   }
   return true;
@@ -64,12 +82,7 @@ export function filterGames(games: Game[], filters: LibraryFilters): Game[] {
 }
 
 export function hasActiveFilters(filters: LibraryFilters): boolean {
-  return (
-    filters.month !== 'all' ||
-    filters.category !== 'all' ||
-    filters.source !== 'all' ||
-    filters.material !== 'all'
-  );
+  return filters.month.length > 0 || filters.category.length > 0 || filters.source.length > 0 || filters.material.length > 0 || filters.duration.length > 0;
 }
 
 export function sortGames(games: Game[]): Game[] {

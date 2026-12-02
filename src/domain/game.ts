@@ -37,12 +37,7 @@ export function isValidGame(value: unknown): value is Game {
     return false;
   }
   const [start, end] = game.monthRange;
-  if (
-    !Number.isInteger(start) ||
-    !Number.isInteger(end) ||
-    (start as number) < 0 ||
-    (end as number) <= (start as number)
-  ) {
+  if (!Number.isInteger(start) || !Number.isInteger(end) || (start as number) < 0 || (end as number) <= (start as number)) {
     return false;
   }
   if (typeof game.durationMin !== 'number' || !Number.isFinite(game.durationMin) || game.durationMin <= 0) {

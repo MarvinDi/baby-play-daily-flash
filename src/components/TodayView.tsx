@@ -53,22 +53,10 @@ export function TodayView({
       {game ? (
         <GameCard game={game} marked={marked} onToggleTooHard={onTooHard} />
       ) : (
-        <EmptyState
-          title={emptyCopy.title}
-          text={emptyCopy.text}
-          actionLabel="去设置生日"
-          onAction={onOpenSettings}
-          actionTestId="btn-empty-settings"
-        />
+        <EmptyState title={emptyCopy.title} text={emptyCopy.text} actionLabel="去设置生日" onAction={onOpenSettings} actionTestId="btn-empty-settings" />
       )}
 
-      <ActionBar
-        canSwap={Boolean(game) && poolSize > 1}
-        canCheckin={Boolean(game)}
-        checked={checked}
-        onSwap={onSwap}
-        onCheckin={onCheckin}
-      />
+      <ActionBar canSwap={Boolean(game) && poolSize > 1} canCheckin={Boolean(game)} checked={checked} onSwap={onSwap} onCheckin={onCheckin} />
 
       <WeekDots days={weekDays} filled={weekFilled} />
 
@@ -84,9 +72,7 @@ export function TodayView({
 
       <ShareSection game={game} ageText={ageText} onResult={onShareResult} />
 
-      <p className="mt-5 px-2 text-center text-[11px] leading-relaxed text-[#b09a88]">
-        内容仅供参考，如对宝宝发育有疑问，请咨询儿科医生。
-      </p>
+      <p className="mt-5 px-2 text-center text-[11px] leading-relaxed text-[#b09a88]">内容仅供参考，如对宝宝发育有疑问，请咨询儿科医生。</p>
     </div>
   );
 }

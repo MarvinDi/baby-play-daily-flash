@@ -68,3 +68,8 @@ export const isMuted = (): boolean => {
 export const onMuteChange = (listener: AudioStateListener): (() => void) => {
   return getAudioRuntime().subscribe(listener);
 };
+
+/** 仅供调试与自测：读取当前静音状态，不提供修改入口。 */
+export const getAudioState = (): { muted: boolean } => {
+  return { muted: getAudioRuntime().getMuted() };
+};

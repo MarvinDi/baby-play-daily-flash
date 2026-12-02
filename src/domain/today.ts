@@ -1,22 +1,7 @@
 import type { Game } from '@/domain/game';
 import { poolFor, pickGame } from '@/domain/game';
-import {
-  DEFAULT_BIRTHDAY,
-  bucketOf,
-  calcAge,
-  dateKeyOf,
-  daysBetween,
-  formatDateCN,
-  parseDateKey,
-  todayLocal,
-  type BabyAge,
-} from '@/domain/date';
-import {
-  readBirthdayKey,
-  readOffset,
-  writeBirthdayKey,
-  writeOffset,
-} from '@/domain/records';
+import { DEFAULT_BIRTHDAY, bucketOf, calcAge, dateKeyOf, daysBetween, formatDateCN, parseDateKey, todayLocal, type BabyAge } from '@/domain/date';
+import { readBirthdayKey, readOffset, writeBirthdayKey, writeOffset } from '@/domain/records';
 
 export type BirthdayState = {
   ready: boolean;
@@ -42,9 +27,7 @@ export function resolveBirthday(stored: string | null, today: Date): { date: Dat
   const fallback = parseDateKey(DEFAULT_BIRTHDAY) ?? today;
   let message = '';
   if (stored !== null && stored !== '') {
-    message = parsed
-      ? '保存的生日晚于今天，已暂时按默认生日计算。'
-      : '保存的生日无法识别，已暂时按默认生日计算。';
+    message = parsed ? '保存的生日晚于今天，已暂时按默认生日计算。' : '保存的生日无法识别，已暂时按默认生日计算。';
   }
   return { date: fallback, message };
 }
@@ -76,16 +59,13 @@ export async function loadTodayGame(birthday: Date, today: Date): Promise<TodayG
   };
 }
 
-export async function swapToday(
-  state: TodayGameState,
-  dateKey: string,
-): Promise<{ ok: boolean; next: TodayGameState }> {
+export async function swapToday(state: TodayGameState, dateKey: string): Promise<{ ok: boolean; next: TodayGameState }> {
   if (state.pool.length <= 1) {
     return { ok: false, next: state };
   }
   // 写入前重读偏移，避免两个标签页并发换卡时互相覆盖
   const latest = await readOffset(dateKey);
-  const nextOffset = (latest % state.pool.length + 1) % state.pool.length;
+  const nextOffset = ((latest % state.pool.length) + 1) % state.pool.length;
   const ok = await writeOffset(dateKey, nextOffset);
   if (!ok) {
     return { ok: false, next: state };

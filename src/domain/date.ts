@@ -54,8 +54,7 @@ export function addMonthsClamped(date: Date, months: number): Date {
 export type BabyAge = { months: number; days: number };
 
 export function calcAge(birthday: Date, today: Date): BabyAge {
-  let months =
-    (today.getFullYear() - birthday.getFullYear()) * 12 + (today.getMonth() - birthday.getMonth());
+  let months = (today.getFullYear() - birthday.getFullYear()) * 12 + (today.getMonth() - birthday.getMonth());
   // 用月末夹取后的周年日判断是否满月：31 号生日在 2 月 28 日就算满 1 个月
   if (months >= 0 && daysBetween(addMonthsClamped(birthday, months), today) < 0) {
     months -= 1;

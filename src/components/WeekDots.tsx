@@ -23,26 +23,12 @@ export function WeekDots({ days, filled }: WeekDotsProps) {
               aria-label={`${formatMonthDay(day.date)} 周${day.label}${isFilled ? '，已打卡' : '，未打卡'}`}
               className={[
                 'flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-2.5',
-                isFilled
-                  ? 'border-[#f3c9b2] bg-[#fde9dd]'
-                  : 'border-[#f0e4d6] bg-white/70',
+                isFilled ? 'border-[#f3c9b2] bg-[#fde9dd]' : 'border-[#f0e4d6] bg-white/70',
                 day.isToday ? 'ring-2 ring-[#e3764a]/45' : '',
               ].join(' ')}
             >
-              <span
-                aria-hidden="true"
-                className={[
-                  'h-2.5 w-2.5 rounded-full',
-                  isFilled ? 'bg-[#e3764a]' : 'bg-[#e2d3c3]',
-                ].join(' ')}
-              />
-              <span
-                aria-hidden="true"
-                className={[
-                  'text-[11px] font-medium',
-                  day.isToday ? 'text-[#c95f36]' : 'text-[#9a887a]',
-                ].join(' ')}
-              >
+              <span aria-hidden="true" className={['h-2.5 w-2.5 rounded-full', isFilled ? 'bg-[#e3764a]' : 'bg-[#e2d3c3]'].join(' ')} />
+              <span aria-hidden="true" className={['text-[11px] font-medium', day.isToday ? 'text-[#c95f36]' : 'text-[#9a887a]'].join(' ')}>
                 {day.label}
               </span>
             </div>

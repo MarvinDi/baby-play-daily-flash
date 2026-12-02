@@ -1,11 +1,6 @@
 import type { Game } from '@/domain/game';
 import type { LibraryFilters } from '@/domain/library';
-import {
-  CATEGORY_OPTIONS,
-  MATERIAL_OPTIONS,
-  MONTH_OPTIONS,
-  SOURCE_OPTIONS,
-} from '@/domain/libraryOptions';
+import { CATEGORY_OPTIONS, DURATION_OPTIONS, MATERIAL_OPTIONS, MONTH_OPTIONS, SOURCE_OPTIONS } from '@/domain/libraryOptions';
 import { EmptyState } from '@/components/EmptyState';
 import { FilterRow } from '@/components/FilterRow';
 import { LibraryCard } from '@/components/LibraryCard';
@@ -27,7 +22,7 @@ export function LibraryView({ games, results, filters, active, onSelect, onClear
           label="月龄"
           group="month"
           options={MONTH_OPTIONS}
-          value={filters.month}
+          values={filters.month}
           onSelect={(value) => {
             onSelect('month', value);
           }}
@@ -36,20 +31,17 @@ export function LibraryView({ games, results, filters, active, onSelect, onClear
           label="类型"
           group="category"
           options={CATEGORY_OPTIONS}
-          value={filters.category}
+          values={filters.category}
           onSelect={(value) => {
             onSelect('category', value);
           }}
         />
-        <details
-          data-testid="more-filters"
-          className="group mt-3 border-t border-dashed border-[#f0e4d6] pt-1"
-        >
+        <details data-testid="more-filters" className="group mt-3 border-t border-dashed border-[#f0e4d6] pt-1">
           <summary
             data-testid="more-filters-toggle"
             className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[12px] font-medium text-[#8f7b6b]"
           >
-            更多筛选：来源 / 道具
+            更多筛选：来源 / 道具 / 时长
             <span aria-hidden="true" className="transition-transform group-open:rotate-180">
               ▾
             </span>
@@ -59,7 +51,7 @@ export function LibraryView({ games, results, filters, active, onSelect, onClear
               label="来源"
               group="source"
               options={SOURCE_OPTIONS}
-              value={filters.source}
+              values={filters.source}
               onSelect={(value) => {
                 onSelect('source', value);
               }}
@@ -68,9 +60,18 @@ export function LibraryView({ games, results, filters, active, onSelect, onClear
               label="道具"
               group="material"
               options={MATERIAL_OPTIONS}
-              value={filters.material}
+              values={filters.material}
               onSelect={(value) => {
                 onSelect('material', value);
+              }}
+            />
+            <FilterRow
+              label="时长"
+              group="duration"
+              options={DURATION_OPTIONS}
+              values={filters.duration}
+              onSelect={(value) => {
+                onSelect('duration', value);
               }}
             />
           </div>
@@ -110,9 +111,7 @@ export function LibraryView({ games, results, filters, active, onSelect, onClear
         </div>
       )}
 
-      <p className="mt-5 px-2 text-center text-[11px] leading-relaxed text-[#b09a88]">
-        共收录 {games.length} 条游戏，来源均为权威机构或权威出版物。
-      </p>
+      <p className="mt-5 px-2 text-center text-[11px] leading-relaxed text-[#b09a88]">共收录 {games.length} 条游戏，来源均为权威机构或权威出版物。</p>
     </div>
   );
 }
