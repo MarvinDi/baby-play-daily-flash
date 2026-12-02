@@ -25,6 +25,19 @@
   display: none;
 }
 
+.birthday-sheet-panel {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+.birthday-column {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.birthday-column::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .app-shell *,
   .app-shell *::before,

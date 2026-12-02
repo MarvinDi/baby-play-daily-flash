@@ -1,4 +1,6 @@
-import { CalendarDays, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarDays, ChevronDown, RotateCcw } from 'lucide-react';
+import { BirthdayPicker } from '@/components/BirthdayPicker';
 
 type SettingsPanelProps = {
   value: string;
@@ -11,6 +13,8 @@ type SettingsPanelProps = {
 };
 
 export function SettingsPanel({ value, max, message, isError, onChange, onSave, onReset }: SettingsPanelProps) {
+  const [pickerOpen, setPickerOpen] = useState(false);
+
   return (
     <details data-testid="settings-panel" className="group mt-5 rounded-3xl border border-[#f0e4d6] bg-white/80 px-4 py-1">
       <summary
@@ -26,20 +30,18 @@ export function SettingsPanel({ value, max, message, isError, onChange, onSave, 
         </span>
       </summary>
       <div className="pb-4">
-        <label htmlFor="birthday-input" className="text-[12px] text-[#8f7b6b]">
-          宝宝生日（用于计算月龄）
-        </label>
-        <input
-          id="birthday-input"
+        <span className="text-[12px] text-[#8f7b6b]">宝宝生日（用于计算月龄）</span>
+        <button
+          type="button"
           data-testid="birthday-input"
-          type="date"
-          value={value}
-          max={max}
-          onChange={(event) => {
-            onChange(event.target.value);
+          onClick={() => {
+            setPickerOpen(true);
           }}
-          className="mt-2 h-12 w-full rounded-2xl border border-[#e6d6c6] bg-white px-3 text-[15px] text-[#3a2b22] outline-none focus:border-[#e3764a]"
-        />
+          className="mt-2 flex h-12 w-full items-center justify-between rounded-2xl border border-[#e6d6c6] bg-white px-3 text-[15px] text-[#3a2b22]"
+        >
+          <span className={value !== '' ? '' : 'text-[#b9a390]'}>{value !== '' ? value : '请选择宝宝生日'}</span>
+          <ChevronDown aria-hidden="true" className="h-4 w-4 text-[#b9a390]" />
+        </button>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <button
             type="button"
@@ -67,6 +69,20 @@ export function SettingsPanel({ value, max, message, isError, onChange, onSave, 
           {message}
         </p>
       </div>
+
+      {pickerOpen ? (
+        <BirthdayPicker
+          value={value}
+          max={max}
+          onCancel={() => {
+            setPickerOpen(false);
+          }}
+          onConfirm={(next) => {
+            onChange(next);
+            setPickerOpen(false);
+          }}
+        />
+      ) : null}
     </details>
   );
 }
