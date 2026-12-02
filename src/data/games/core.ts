@@ -1,10 +1,10 @@
-// 宝宝每日互动游戏清单 · 内容数据
+// 宝宝每日互动游戏清单 · 0–12 月龄内容
 // 维护说明：每个条目对应一个月龄区间，领域层按 monthRange 过滤当日内容池。
 // 来源仅限权威机构或权威出版物，新增条目须人工核对后方可上线。
 
 import type { Game } from '@/domain/game';
 
-export const GAMES: Game[] = [
+export const GAMES_0_12: Game[] = [
   {
     id: 'm00-01',
     monthRange: [0, 1],

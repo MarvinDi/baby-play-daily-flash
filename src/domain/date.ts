@@ -66,12 +66,15 @@ export function calcAge(birthday: Date, today: Date): BabyAge {
   return { months, days: Math.max(0, daysBetween(anchor, today)) };
 }
 
+export const MAX_MONTH_BUCKET = 35;
+export const MONTH_BUCKET_COUNT = MAX_MONTH_BUCKET + 1;
+
 export function bucketOf(months: number): number {
   if (months < 0) {
     return 0;
   }
-  if (months >= 12) {
-    return 11;
+  if (months >= MONTH_BUCKET_COUNT) {
+    return MAX_MONTH_BUCKET;
   }
   return months;
 }

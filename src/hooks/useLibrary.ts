@@ -8,6 +8,7 @@ export type UseLibraryResult = {
   filters: LibraryFilters;
   active: boolean;
   toggleFilter: (group: keyof LibraryFilters, value: string) => void;
+  selectFilter: (group: keyof LibraryFilters, value: string) => void;
   clear: () => void;
 };
 
@@ -23,6 +24,11 @@ export function useLibrary(): UseLibraryResult {
     });
   }, []);
 
+  // 单选维度：点「全部」清空，点其他项直接替换，不做叠加
+  const selectFilter = useCallback((group: keyof LibraryFilters, value: string) => {
+    setFilters((current) => ({ ...current, [group]: value === 'all' ? [] : [value] }));
+  }, []);
+
   const clear = useCallback(() => {
     setFilters(emptyFilters());
   }, []);
@@ -30,5 +36,5 @@ export function useLibrary(): UseLibraryResult {
   const results = useMemo(() => filterGames(games, filters), [games, filters]);
   const active = useMemo(() => hasActiveFilters(filters), [filters]);
 
-  return { games, results, filters, active, toggleFilter, clear };
+  return { games, results, filters, active, toggleFilter, selectFilter, clear };
 }

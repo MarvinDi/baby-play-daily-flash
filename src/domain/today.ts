@@ -1,6 +1,17 @@
 import type { Game } from '@/domain/game';
 import { poolFor, pickGame } from '@/domain/game';
-import { DEFAULT_BIRTHDAY, bucketOf, calcAge, dateKeyOf, daysBetween, formatDateCN, parseDateKey, todayLocal, type BabyAge } from '@/domain/date';
+import {
+  DEFAULT_BIRTHDAY,
+  MONTH_BUCKET_COUNT,
+  bucketOf,
+  calcAge,
+  dateKeyOf,
+  daysBetween,
+  formatDateCN,
+  parseDateKey,
+  todayLocal,
+  type BabyAge,
+} from '@/domain/date';
 import { readBirthdayKey, readOffset, writeBirthdayKey, writeOffset } from '@/domain/records';
 
 export type BirthdayState = {
@@ -107,8 +118,8 @@ export function ageHints(age: BabyAge, birthday: Date): string {
   if (age.months < 0) {
     return `预产期约 ${formatDateCN(birthday)}，等宝宝出生后再来挑今天的游戏吧。`;
   }
-  if (age.months >= 12) {
-    return '宝宝已满 12 个月，暂时沿用 11-12 个月的内容。';
+  if (age.months >= MONTH_BUCKET_COUNT) {
+    return '宝宝已满 36 个月，暂时沿用 35-36 个月的内容。';
   }
   return '';
 }
@@ -120,10 +131,10 @@ export function emptyCopy(age: BabyAge): { title: string; text: string } {
       text: '等宝宝出生后再来挑今天的游戏吧；也可以在设置里改成实际生日。',
     };
   }
-  if (age.months >= 12) {
+  if (age.months >= MONTH_BUCKET_COUNT) {
     return {
-      title: '12 个月以上的内容还在整理',
-      text: '目前暂时沿用 11-12 个月的内容池，这个月龄还没有收录条目。',
+      title: '36 个月以上的内容还在整理',
+      text: '目前暂时沿用 35-36 个月的内容池，这个月龄还没有收录条目。',
     };
   }
   return {

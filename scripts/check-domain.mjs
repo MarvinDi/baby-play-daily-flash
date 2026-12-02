@@ -1,4 +1,4 @@
-// 零依赖领域逻辑自测：把纯逻辑模块复制到临时目录并改写导入路径后直接执行。
+// 零依赖领域逻辑自测：把纯逻辑模块与内容分片复制到临时目录并改写导入路径后直接执行。
 // 用法：node scripts/check-domain.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,15 +19,28 @@ function copy(relativePath, replacements = []) {
   fs.writeFileSync(path.join(workDir, path.basename(relativePath)), code, 'utf8');
 }
 
+const DATA_FILES = ['core.ts', 'toddler-12-18.ts', 'toddler-18-24.ts', 'toddler-24-30.ts', 'toddler-30-36.ts'];
+
 try {
-  copy('data/games.ts');
-  copy('domain/game.ts', [["from '@/data/games'", "from './games.ts'"]]);
+  for (const file of DATA_FILES) {
+    copy(`data/games/${file}`);
+  }
+  copy('data/games/index.ts', [
+    ["from './core'", "from './core.ts'"],
+    ["from './toddler-12-18'", "from './toddler-12-18.ts'"],
+    ["from './toddler-18-24'", "from './toddler-18-24.ts'"],
+    ["from './toddler-24-30'", "from './toddler-24-30.ts'"],
+    ["from './toddler-30-36'", "from './toddler-30-36.ts'"],
+  ]);
+  copy('domain/game.ts', [["from '@/data/games'", "from './index.ts'"]]);
   copy('domain/date.ts');
+  copy('domain/birthdayPicker.ts', [["from './date'", "from './date.ts'"]]);
   copy('domain/library.ts', [["from './game'", "from './game.ts'"]]);
 
   const load = (file) => import(pathToFileURL(path.join(workDir, file)).href);
 
   const { calcAge, parseDateKey, bucketOf, dateKeyOf } = await load('date.ts');
+  const { partsFromValue, dateKeyOfParts, clampDateParts, daysInMonth, monthOptions, dayOptions } = await load('birthdayPicker.ts');
   const { allGames, poolFor, isValidGame, pickGame } = await load('game.ts');
   const { filterGames, EMPTY_FILTERS, emptyFilters, sortGames, matchesDuration, DURATION_BUCKETS } = await load('library.ts');
 
@@ -51,21 +64,53 @@ try {
   check('闰日生日在平年 2 月末满 12 个月', age('2024-02-29', '2025-02-28') === '12m0d', age('2024-02-29', '2025-02-28'));
   check('未来生日返回负月龄', calcAge(parseDateKey('2026-12-31'), parseDateKey('2026-11-30')).months < 0);
   check('2026-02-31 被拒绝', parseDateKey('2026-02-31') === null);
-  check('满 12 个月收敛到 11-12 月桶', bucketOf(12) === 11);
+  check('12 个月落在第 13 个月龄桶', bucketOf(12) === 12, String(bucketOf(12)));
+  check('满 36 个月收敛到 35-36 月桶', bucketOf(36) === 35, String(bucketOf(36)));
+  check('负月龄归入 0-1 月桶', bucketOf(-1) === 0, String(bucketOf(-1)));
+
+  const pickerMax = parseDateKey('2026-06-15');
+  check('生日选择回显 2024-01-15', dateKeyOfParts(partsFromValue('2024-01-15', pickerMax)) === '2024-01-15');
+  check('空值回显为今天', dateKeyOfParts(partsFromValue('', pickerMax)) === '2026-06-15');
+  check('未来年份收敛到最大可选年', dateKeyOfParts(partsFromValue('2027-01-01', pickerMax)) === '2026-01-01');
+  check('闰年 2 月为 29 天', daysInMonth(2024, 2) === 29 && daysInMonth(2025, 2) === 28);
+  check('当年可选月份截到当月', monthOptions(2026, pickerMax).length === 6, String(monthOptions(2026, pickerMax).length));
+  check('当月可选日期截到今日', dayOptions(2026, 6, pickerMax).length === 15, String(dayOptions(2026, 6, pickerMax).length));
+  const clamped = clampDateParts({ year: 2026, month: 12, day: 31 }, pickerMax, 2020);
+  check('跨到未来月份时收敛到最大可选日', dateKeyOfParts(clamped) === '2026-06-15', dateKeyOfParts(clamped));
 
   const games = allGames();
-  check('合法条目 96 条', games.length === 96, String(games.length));
-  check('0-1 月池 8 条', poolFor(0).length === 8, String(poolFor(0).length));
-  check('4-5 月池 8 条', poolFor(4).length === 8, String(poolFor(4).length));
-  check('11-12 月池 8 条', poolFor(11).length === 8, String(poolFor(11).length));
+  check('合法条目 240 条', games.length === 240, String(games.length));
+
+  let bucketOk = true;
+  for (let bucket = 0; bucket <= 35; bucket += 1) {
+    const expected = bucket <= 11 ? 8 : 6;
+    const actual = poolFor(bucket).length;
+    if (actual !== expected) {
+      bucketOk = false;
+      check(`月龄桶 ${bucket} 应为 ${expected} 条`, false, String(actual));
+    }
+  }
+  check('36 个月龄桶条目数符合 8/6 规则', bucketOk);
+  check('12-13 月池 6 条', poolFor(12).length === 6, String(poolFor(12).length));
+  check('35-36 月池 6 条', poolFor(35).length === 6, String(poolFor(35).length));
   check('缺字段条目被剔除', isValidGame({ id: 'bad', monthRange: [0, 1] }) === false);
   check('跨月区间被接受', isValidGame({ ...games[0], monthRange: [4, 6] }) === true);
 
+  const expectByCategory = games.filter((game) => game.category === '大动作');
   const big = filterGames(games, { ...EMPTY_FILTERS, category: ['大动作'] });
-  check('类型=大动作 28 条', big.length === 28, String(big.length));
+  check(
+    '类型=大动作 与数据一致',
+    big.length === expectByCategory.length && big.every((game) => game.category === '大动作'),
+    String(big.length),
+  );
 
   const big45 = filterGames(games, { ...EMPTY_FILTERS, category: ['大动作'], month: ['4'] });
-  check('大动作 + 4-5 月 2 条', big45.length === 2, String(big45.length));
+  check(
+    '大动作 + 4-5 月 与数据一致',
+    big45.length === games.filter((game) => game.category === '大动作' && game.monthRange[0] === 4).length &&
+      big45.every((game) => game.category === '大动作' && String(game.monthRange[0]) === '4'),
+    String(big45.length),
+  );
 
   const who = filterGames(games, { ...EMPTY_FILTERS, source: ['who'] });
   check(
@@ -89,18 +134,27 @@ try {
   );
 
   const month4 = filterGames(games, { ...EMPTY_FILTERS, month: ['4'] });
-  check('月龄=4 月 8 条', month4.length === 8, String(month4.length));
+  check(
+    '月龄=4 月 与数据一致',
+    month4.length === games.filter((game) => String(game.monthRange[0]) === '4').length && month4.length === 8,
+    String(month4.length),
+  );
+
+  const month12 = filterGames(games, { ...EMPTY_FILTERS, month: ['12'] });
+  const month35 = filterGames(games, { ...EMPTY_FILTERS, month: ['35'] });
+  check('月龄=12-13 月 6 条', month12.length === 6, String(month12.length));
+  check('月龄=35-36 月 6 条', month35.length === 6, String(month35.length));
 
   const month45 = filterGames(games, { ...EMPTY_FILTERS, month: ['4', '5'] });
   check(
-    '同维 OR：4 月 + 5 月 16 条',
+    '同维 OR：4 月 + 5 月',
     month45.length === month4.length + filterGames(games, { ...EMPTY_FILTERS, month: ['5'] }).length,
     String(month45.length),
   );
 
   const cat23 = filterGames(games, { ...EMPTY_FILTERS, category: ['精细动作', '认知与感官'] });
   check(
-    '同维 OR：精细动作 + 认知与感官 41 条',
+    '同维 OR：精细动作 + 认知与感官',
     cat23.length === filterGames(games, { ...EMPTY_FILTERS, category: ['精细动作'] }).length +
       filterGames(games, { ...EMPTY_FILTERS, category: ['认知与感官'] }).length,
     String(cat23.length),
@@ -108,27 +162,22 @@ try {
 
   const cross = filterGames(games, { ...EMPTY_FILTERS, month: ['4', '5'], category: ['大动作'] });
   check(
-    '跨维 AND：大动作 + 4/5 月 5 条',
-    cross.length === 5 && cross.every((game) => game.category === '大动作' && ['4', '5'].indexOf(String(game.monthRange[0])) !== -1),
+    '跨维 AND：大动作 + 4/5 月',
+    cross.length === games.filter((game) => game.category === '大动作' && ['4', '5'].indexOf(String(game.monthRange[0])) !== -1).length,
     String(cross.length),
   );
 
   const empty = filterGames(games, emptyFilters());
-  check('空集合 = 全部 96 条', empty.length === 96, String(empty.length));
+  check('空集合 = 全部 240 条', empty.length === 240, String(empty.length));
 
   const le3 = filterGames(games, { ...EMPTY_FILTERS, duration: ['le3'] });
   const eq4 = filterGames(games, { ...EMPTY_FILTERS, duration: ['eq4'] });
   const ge5 = filterGames(games, { ...EMPTY_FILTERS, duration: ['ge5'] });
   const allDuration = filterGames(games, { ...EMPTY_FILTERS, duration: DURATION_BUCKETS.map((bucket) => bucket.key) });
   check(
-    '时长三桶 17 / 49 / 30 条',
-    le3.length === 17 && eq4.length === 49 && ge5.length === 30,
+    '时长三桶并集等于全量 240 条',
+    allDuration.length === 240 && le3.length + eq4.length + ge5.length === 240,
     [le3.length, eq4.length, ge5.length].join('/'),
-  );
-  check(
-    '时长三桶并集等于全量 96 条',
-    allDuration.length === 96 && le3.length + eq4.length + ge5.length === 96,
-    String(allDuration.length),
   );
   check(
     '时长 5 分钟及以上 含 5 与 10 分钟条目',
@@ -136,8 +185,8 @@ try {
     'max=' + String(Math.max(...ge5.map((game) => game.durationMin))),
   );
   check(
-    '时长多选 OR：3 分钟以内 + 4 分钟 66 条',
-    filterGames(games, { ...EMPTY_FILTERS, duration: ['le3', 'eq4'] }).length === 66,
+    '时长多选 OR：3 分钟以内 + 4 分钟',
+    filterGames(games, { ...EMPTY_FILTERS, duration: ['le3', 'eq4'] }).length === le3.length + eq4.length,
     String(filterGames(games, { ...EMPTY_FILTERS, duration: ['le3', 'eq4'] }).length),
   );
   check(
@@ -152,10 +201,11 @@ try {
     sorted.every((game, index) => index === 0 || (sorted[index - 1]?.monthRange[0] ?? 0) <= game.monthRange[0]),
   );
 
-  const pool = poolFor(4);
+  const pool = poolFor(24);
   const key = dateKeyOf(parseDateKey('2026-11-30'));
   check('当日主推确定且稳定', pickGame(pool, key, 0)?.id === pickGame(pool, key, 0)?.id);
   check('换一个指向池内另一条', pickGame(pool, key, 1)?.id !== pickGame(pool, key, 0)?.id);
+  check('24-25 月池可遍历 6 条不重复', new Set(Array.from({ length: 6 }, (_, offset) => pickGame(pool, key, offset)?.id)).size === 6);
 
   console.log(failed === 0 ? 'ALL DOMAIN CHECKS PASSED' : `${String(failed)} DOMAIN CHECKS FAILED`);
   process.exitCode = failed === 0 ? 0 : 1;
