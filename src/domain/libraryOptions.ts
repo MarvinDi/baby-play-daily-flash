@@ -1,5 +1,5 @@
-import { MONTH_BUCKET_COUNT, monthLabel } from './date';
 import { LIB_CATEGORIES } from './game';
+import { MONTH_BANDS } from './monthBands';
 import { NO_MATERIAL } from './library';
 import { DURATION_BUCKETS } from './library';
 
@@ -7,13 +7,7 @@ export type FilterOption = { value: string; label: string };
 
 export const ALL_OPTION: FilterOption = { value: 'all', label: '全部' };
 
-export const MONTH_OPTIONS: FilterOption[] = [
-  ALL_OPTION,
-  ...Array.from({ length: MONTH_BUCKET_COUNT }, (_, bucket) => ({
-    value: String(bucket),
-    label: monthLabel(bucket),
-  })),
-];
+export const MONTH_OPTIONS: FilterOption[] = [ALL_OPTION, ...MONTH_BANDS.map((band) => ({ value: band.key, label: band.label }))];
 
 export const CATEGORY_OPTIONS: FilterOption[] = [ALL_OPTION, ...LIB_CATEGORIES.map((category) => ({ value: category, label: category }))];
 

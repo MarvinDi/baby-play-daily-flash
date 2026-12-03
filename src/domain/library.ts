@@ -1,4 +1,5 @@
 import { LIB_CATEGORIES, type Game } from './game';
+import { matchesMonthBand } from './monthBands';
 
 /** 每个维度都是「已选值集合」：空数组 = 全部，多个值之间取并集（同维 OR）。 */
 export type LibraryFilters = {
@@ -56,7 +57,7 @@ export function matchesDuration(game: Game, keys: string[]): boolean {
 
 export function matchesFilters(game: Game, filters: LibraryFilters): boolean {
   // 同维 OR：某维选了多个值时命中任意一个即通过；空数组表示「全部」
-  if (filters.month.length > 0 && filters.month.indexOf(String(game.monthRange[0])) === -1) {
+  if (filters.month.length > 0 && !filters.month.some((key) => matchesMonthBand(game.monthRange, key))) {
     return false;
   }
   if (filters.category.length > 0 && filters.category.indexOf(normalizeCategory(game.category)) === -1) {

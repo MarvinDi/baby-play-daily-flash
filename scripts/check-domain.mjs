@@ -35,7 +35,16 @@ try {
   copy('domain/game.ts', [["from '@/data/games'", "from './index.ts'"]]);
   copy('domain/date.ts');
   copy('domain/birthdayPicker.ts', [["from './date'", "from './date.ts'"]]);
-  copy('domain/library.ts', [["from './game'", "from './game.ts'"]]);
+  copy('domain/monthBands.ts');
+  copy('domain/library.ts', [
+    ["from './game'", "from './game.ts'"],
+    ["from './monthBands'", "from './monthBands.ts'"],
+  ]);
+  copy('domain/libraryOptions.ts', [
+    ["from './game'", "from './game.ts'"],
+    ["from './monthBands'", "from './monthBands.ts'"],
+    ["from './library'", "from './library.ts'"],
+  ]);
 
   const load = (file) => import(pathToFileURL(path.join(workDir, file)).href);
 
@@ -43,6 +52,8 @@ try {
   const { partsFromValue, dateKeyOfParts, clampDateParts, daysInMonth, monthOptions, dayOptions } = await load('birthdayPicker.ts');
   const { allGames, poolFor, isValidGame, pickGame } = await load('game.ts');
   const { filterGames, EMPTY_FILTERS, emptyFilters, sortGames, matchesDuration, DURATION_BUCKETS } = await load('library.ts');
+  const { MONTH_BANDS, MONTH_BAND_SPECS, matchesMonthBand, matchesAnyMonthBand, monthRangeLabel } = await load('monthBands.ts');
+  const { MONTH_OPTIONS, CATEGORY_OPTIONS, SOURCE_OPTIONS, MATERIAL_OPTIONS, DURATION_OPTIONS } = await load('libraryOptions.ts');
 
   let failed = 0;
   const check = (name, ok, detail) => {
@@ -96,6 +107,60 @@ try {
   check('缺字段条目被剔除', isValidGame({ id: 'bad', monthRange: [0, 1] }) === false);
   check('跨月区间被接受', isValidGame({ ...games[0], monthRange: [4, 6] }) === true);
 
+  check('月龄分段共 18 段', MONTH_BANDS.length === 18, String(MONTH_BANDS.length));
+  check(
+    '月龄筛选选项 = 全部 + 18 段 = 19 个',
+    MONTH_OPTIONS.length === 19 &&
+      MONTH_OPTIONS[0].value === 'all' &&
+      MONTH_OPTIONS[0].label === '全部' &&
+      MONTH_OPTIONS.slice(1).every((option, index) => option.value === MONTH_BANDS[index].key && option.label === MONTH_BANDS[index].label) &&
+      MONTH_OPTIONS.every((option) => option.label !== option.value),
+    String(MONTH_OPTIONS.length),
+  );
+  check('其余筛选维度选项数量不变', CATEGORY_OPTIONS.length === 6 && SOURCE_OPTIONS.length === 6 && MATERIAL_OPTIONS.length === 2 && DURATION_OPTIONS.length === 4, [CATEGORY_OPTIONS.length, SOURCE_OPTIONS.length, MATERIAL_OPTIONS.length, DURATION_OPTIONS.length].join('/'));
+  check(
+    '分段步长为 1/3/6 个月且覆盖 0-36 月',
+    MONTH_BAND_SPECS.length === 3 &&
+      MONTH_BAND_SPECS[0].from === 0 &&
+      MONTH_BAND_SPECS[0].size === 1 &&
+      MONTH_BAND_SPECS[1].size === 3 &&
+      MONTH_BAND_SPECS[2].size === 6 &&
+      MONTH_BAND_SPECS[2].to === 36,
+    MONTH_BAND_SPECS.map((spec) => `${spec.from}-${spec.to}:${spec.size}`).join(' '),
+  );
+  check(
+    '18 段首尾相接、无空洞无重叠',
+    MONTH_BANDS[0].start === 0 &&
+      MONTH_BANDS[17].end === 36 &&
+      MONTH_BANDS.every((band, index) => index === 0 || MONTH_BANDS[index - 1].end === band.start) &&
+      MONTH_BANDS.every((band) => band.start < band.end),
+    `${MONTH_BANDS[0].key} … ${MONTH_BANDS[17].key}`,
+  );
+  const bandCounts = MONTH_BANDS.map((band) => filterGames(games, { ...EMPTY_FILTERS, month: [band.key] }).length);
+  check(
+    '18 段命中数之和等于全量 240 条',
+    bandCounts.reduce((sum, count) => sum + count, 0) === 240,
+    bandCounts.join('/'),
+  );
+  check(
+    '细段 8 条 / 12-15 月 18 条 / 30-36 月 36 条',
+    bandCounts[4] === 8 && bandCounts[12] === 18 && bandCounts[17] === 36,
+    `${bandCounts[4]}/${bandCounts[12]}/${bandCounts[17]}`,
+  );
+  check(
+    '未知月龄段 key 不命中任何条目',
+    filterGames(games, { ...EMPTY_FILTERS, month: ['4'] }).length === 0 && matchesMonthBand(games[0].monthRange, '4') === false,
+  );
+  check(
+    '跨月 [4,6] 同时命中 4-5 与 5-6 两段',
+    matchesMonthBand([4, 6], '4-5') &&
+      matchesMonthBand([4, 6], '5-6') &&
+      !matchesMonthBand([4, 6], '6-7') &&
+      matchesAnyMonthBand([4, 6], ['6-7', '5-6']) &&
+      !matchesAnyMonthBand([4, 6], ['6-7']),
+  );
+  check('脏月龄区间与脏 key 安全兜底', monthRangeLabel([12, 15]) === '12-15 月' && monthRangeLabel('bad') === '' && matchesMonthBand('bad', '4-5') === false);
+
   const expectByCategory = games.filter((game) => game.category === '大动作');
   const big = filterGames(games, { ...EMPTY_FILTERS, category: ['大动作'] });
   check(
@@ -104,11 +169,11 @@ try {
     String(big.length),
   );
 
-  const big45 = filterGames(games, { ...EMPTY_FILTERS, category: ['大动作'], month: ['4'] });
+  const big45 = filterGames(games, { ...EMPTY_FILTERS, category: ['大动作'], month: ['4-5'] });
   check(
-    '大动作 + 4-5 月 与数据一致',
+    '大动作 + 4-5 月龄段 与数据一致',
     big45.length === games.filter((game) => game.category === '大动作' && game.monthRange[0] === 4).length &&
-      big45.every((game) => game.category === '大动作' && String(game.monthRange[0]) === '4'),
+      big45.every((game) => game.category === '大动作' && matchesMonthBand(game.monthRange, '4-5')),
     String(big45.length),
   );
 
@@ -133,22 +198,22 @@ try {
     String(noMaterial.length),
   );
 
-  const month4 = filterGames(games, { ...EMPTY_FILTERS, month: ['4'] });
+  const month4 = filterGames(games, { ...EMPTY_FILTERS, month: ['4-5'] });
   check(
-    '月龄=4 月 与数据一致',
+    '月龄段=4-5 月 与数据一致 8 条',
     month4.length === games.filter((game) => String(game.monthRange[0]) === '4').length && month4.length === 8,
     String(month4.length),
   );
 
-  const month12 = filterGames(games, { ...EMPTY_FILTERS, month: ['12'] });
-  const month35 = filterGames(games, { ...EMPTY_FILTERS, month: ['35'] });
-  check('月龄=12-13 月 6 条', month12.length === 6, String(month12.length));
-  check('月龄=35-36 月 6 条', month35.length === 6, String(month35.length));
+  const month12 = filterGames(games, { ...EMPTY_FILTERS, month: ['12-15'] });
+  const month35 = filterGames(games, { ...EMPTY_FILTERS, month: ['30-36'] });
+  check('月龄段=12-15 月 18 条', month12.length === 18, String(month12.length));
+  check('月龄段=30-36 月 36 条', month35.length === 36, String(month35.length));
 
-  const month45 = filterGames(games, { ...EMPTY_FILTERS, month: ['4', '5'] });
+  const month45 = filterGames(games, { ...EMPTY_FILTERS, month: ['4-5', '5-6'] });
   check(
-    '同维 OR：4 月 + 5 月',
-    month45.length === month4.length + filterGames(games, { ...EMPTY_FILTERS, month: ['5'] }).length,
+    '同维 OR：4-5 月 + 5-6 月',
+    month45.length === month4.length + filterGames(games, { ...EMPTY_FILTERS, month: ['5-6'] }).length && month45.length === 16,
     String(month45.length),
   );
 
@@ -160,9 +225,9 @@ try {
     String(cat23.length),
   );
 
-  const cross = filterGames(games, { ...EMPTY_FILTERS, month: ['4', '5'], category: ['大动作'] });
+  const cross = filterGames(games, { ...EMPTY_FILTERS, month: ['4-5', '5-6'], category: ['大动作'] });
   check(
-    '跨维 AND：大动作 + 4/5 月',
+    '跨维 AND：大动作 + 4-5/5-6 月龄段',
     cross.length === games.filter((game) => game.category === '大动作' && ['4', '5'].indexOf(String(game.monthRange[0])) !== -1).length,
     String(cross.length),
   );

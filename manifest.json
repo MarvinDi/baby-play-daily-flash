@@ -8,7 +8,7 @@
   "orientation": "portrait",
   "artifact": {
     "title": "宝宝每日游戏",
-    "versionDescription": "0-36 月龄 240 条游戏库，月龄与类型单选筛选，内置生日日期选择面板",
+    "versionDescription": "0-36 月龄 240 条游戏库，月龄筛选优化为 18 个变步长分段（0-12 月步长 1 个月、12-24 月步长 3 个月、24-36 月步长 6 个月），类型单选筛选，内置生日日期选择面板",
     "coverImage": "public/cover.png"
   }
 }
