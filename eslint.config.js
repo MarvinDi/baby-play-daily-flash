@@ -19,6 +19,7 @@ const projectIgnores = [
   "src/lib/service-api.ts",
   "plugins/**",
   "scripts/database-contract.d.mts",
+  ".agents",
 ];
 
 const scopeToTsFiles = (config) => ({
