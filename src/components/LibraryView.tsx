@@ -19,7 +19,7 @@ type LibraryViewProps = {
 export function LibraryView({ games, results, filters, active, onSelect, onSelectSingle, onClear }: LibraryViewProps) {
   return (
     <div data-testid="library-view" className="mt-5 pb-4">
-      <section className="rounded-card border border-line bg-surface/85 px-4 py-3.5 shadow-[0_16px_32px_-28px_rgba(74,46,24,0.45)]">
+      <section className="rounded-[28px] border border-[#EDE0D0] bg-[rgba(255,253,249,0.85)] px-4 py-3.5 shadow-[0_16px_32px_-28px_rgba(74,46,24,0.45)]">
         <FilterRow
           label="月龄"
           group="month"
@@ -40,10 +40,10 @@ export function LibraryView({ games, results, filters, active, onSelect, onSelec
             onSelectSingle('category', value);
           }}
         />
-        <details data-testid="more-filters" className="group mt-3 border-t border-dashed border-line pt-1">
+        <details data-testid="more-filters" className="group mt-3 border-t border-dashed border-[#EDE0D0] pt-1">
           <summary
             data-testid="more-filters-toggle"
-            className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[12px] font-medium text-ink-muted"
+            className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[12px] font-medium text-[#7A6452]"
           >
             更多筛选：来源 / 道具 / 时长
             <ChevronDown aria-hidden="true" className="h-4 w-4 transition-transform group-open:rotate-180" />
@@ -83,15 +83,15 @@ export function LibraryView({ games, results, filters, active, onSelect, onSelec
         </details>
 
         <div className="mt-2 flex items-center justify-between gap-3 px-1">
-          <p data-testid="lib-count" aria-live="polite" className="text-[12px] text-ink-muted">
-            共 <span className="font-display text-[15px] font-semibold text-ink">{results.length}</span> 个游戏
+          <p data-testid="lib-count" aria-live="polite" className="text-[12px] text-[#7A6452]">
+            共 <span className="font-display text-[15px] font-semibold text-[#2F2119]">{results.length}</span> 个游戏
           </p>
           {active ? (
             <button
               type="button"
               data-testid="lib-clear"
               onClick={onClear}
-              className="inline-flex h-9 items-center rounded-full bg-surface-muted px-3.5 text-[12px] font-medium text-ink-soft ring-1 ring-line transition-all active:scale-[0.97]"
+              className="inline-flex h-9 items-center rounded-full bg-[#F8F1E6] px-3.5 text-[12px] font-medium text-[#6A5546] ring-1 ring-[#EDE0D0] transition-all active:scale-[0.97]"
             >
               清除筛选
             </button>
@@ -116,7 +116,7 @@ export function LibraryView({ games, results, filters, active, onSelect, onSelec
         </div>
       )}
 
-      <p className="mt-5 px-2 text-center text-[11px] leading-relaxed text-ink-muted">共收录 {games.length} 条游戏，来源均为权威机构或权威出版物。</p>
+      <p className="mt-5 px-2 text-center text-[11px] leading-relaxed text-[#7A6452]">共收录 {games.length} 条游戏，来源均为权威机构或权威出版物。</p>
     </div>
   );
 }

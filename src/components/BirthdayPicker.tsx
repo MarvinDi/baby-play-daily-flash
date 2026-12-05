@@ -55,7 +55,7 @@ export function BirthdayPicker({ value, max, onCancel, onConfirm }: BirthdayPick
   const optionClass = (selected: boolean) =>
     [
       'relative z-10 flex h-10 w-full shrink-0 snap-center items-center justify-center rounded-xl text-[14px] font-medium transition-colors',
-      selected ? 'bg-ink text-paper shadow-pill' : 'text-ink-soft',
+      selected ? 'bg-[#2F2119] text-[#FBF4E9] shadow-[0_8px_18px_-10px_rgba(47,33,25,0.45)]' : 'text-[#6A5546]',
     ].join(' ');
 
   return (
@@ -65,33 +65,33 @@ export function BirthdayPicker({ value, max, onCancel, onConfirm }: BirthdayPick
         aria-label="关闭日期选择"
         data-testid="birthday-picker-backdrop"
         onClick={onCancel}
-        className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[rgba(47,33,25,0.35)] backdrop-blur-[2px]"
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label="选择宝宝生日"
-        className="birthday-sheet-panel relative rounded-t-[30px] border-t border-line bg-surface px-4 pt-2 shadow-[0_-18px_44px_-28px_rgba(47,33,25,0.6)]"
+        className="birthday-sheet-panel relative rounded-t-[30px] border-t border-[#EDE0D0] bg-[#FFFDF9] px-4 pt-2 shadow-[0_-18px_44px_-28px_rgba(47,33,25,0.6)]"
       >
-        <div aria-hidden="true" className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-line-strong" />
+        <div aria-hidden="true" className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-[#E0CDB8]" />
 
         <div className="flex items-center justify-between">
           <button
             type="button"
             data-testid="birthday-picker-cancel"
             onClick={onCancel}
-            className="inline-flex h-11 items-center px-1 text-[14px] font-medium text-ink-muted"
+            className="inline-flex h-11 items-center px-1 text-[14px] font-medium text-[#7A6452]"
           >
             取消
           </button>
-          <p className="text-[14px] font-semibold text-ink">选择宝宝生日</p>
+          <p className="text-[14px] font-semibold text-[#2F2119]">选择宝宝生日</p>
           <button
             type="button"
             data-testid="birthday-picker-confirm"
             onClick={() => {
               onConfirm(dateKeyOfParts(draft));
             }}
-            className="inline-flex h-11 items-center px-1 text-[14px] font-semibold text-clay"
+            className="inline-flex h-11 items-center px-1 text-[14px] font-semibold text-[#B94E2A]"
           >
             确定
           </button>
@@ -113,7 +113,7 @@ export function BirthdayPicker({ value, max, onCancel, onConfirm }: BirthdayPick
               <div key={column.key} className="relative">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-2 top-1/2 z-0 h-10 -translate-y-1/2 rounded-xl bg-surface-muted ring-1 ring-line"
+                  className="pointer-events-none absolute inset-x-2 top-1/2 z-0 h-10 -translate-y-1/2 rounded-xl bg-[#F8F1E6] ring-1 ring-[#EDE0D0]"
                 />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-20 h-7 bg-gradient-to-b from-surface to-transparent" />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-7 bg-gradient-to-t from-surface to-transparent" />
@@ -154,7 +154,7 @@ export function BirthdayPicker({ value, max, onCancel, onConfirm }: BirthdayPick
           })}
         </div>
 
-        <p className="mt-2 text-center text-[11px] text-ink-muted">只能选择今天及之前的日期</p>
+        <p className="mt-2 text-center text-[11px] text-[#7A6452]">只能选择今天及之前的日期</p>
       </div>
     </div>
   );

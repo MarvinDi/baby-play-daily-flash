@@ -18,7 +18,7 @@ export function ViewSwitch({ view, onChange }: ViewSwitchProps) {
     <div
       role="tablist"
       aria-label="视图切换"
-      className="mt-5 grid grid-cols-2 gap-1 rounded-full border border-line bg-surface/70 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur"
+      className="mt-5 grid grid-cols-2 gap-1 rounded-full border border-[#EDE0D0] bg-[rgba(255,253,249,0.7)] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur"
     >
       {ITEMS.map((item) => {
         const active = item.value === view;
@@ -39,10 +39,10 @@ export function ViewSwitch({ view, onChange }: ViewSwitchProps) {
               <motion.span
                 layoutId="view-pill"
                 transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                className="absolute inset-0 rounded-full bg-ink shadow-pill"
+                className="absolute inset-0 rounded-full bg-[#2F2119] shadow-[0_8px_18px_-10px_rgba(47,33,25,0.45)]"
               />
             ) : null}
-            <span className={['relative inline-flex items-center gap-1.5', active ? 'text-paper' : 'text-ink-soft'].join(' ')}>
+            <span className={['relative inline-flex items-center gap-1.5', active ? 'text-[#FBF4E9]' : 'text-[#6A5546]'].join(' ')}>
               <item.Icon aria-hidden="true" className="h-3.5 w-3.5" />
               {item.label}
             </span>

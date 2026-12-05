@@ -25,7 +25,7 @@ function isActive(option: FilterOption, values: string[], mode: FilterMode): boo
 export function FilterRow({ label, group, options, values, mode, onSelect }: FilterRowProps) {
   return (
     <div className="mt-3">
-      <p className="px-1 text-[10.5px] font-semibold tracking-[0.16em] text-ink-muted">{label}</p>
+      <p className="px-1 text-[10.5px] font-semibold tracking-[0.16em] text-[#7A6452]">{label}</p>
       <div className="chip-row mt-2 flex gap-2 overflow-x-auto pb-1 pr-5">
         {options.map((option) => {
           const active = isActive(option, values, mode);
@@ -40,7 +40,7 @@ export function FilterRow({ label, group, options, values, mode, onSelect }: Fil
               }}
               className={[
                 'inline-flex h-10 shrink-0 items-center rounded-full px-3.5 text-[12px] font-medium transition-all active:scale-[0.97]',
-                active ? 'bg-ink text-paper shadow-pill' : 'bg-surface text-ink-soft ring-1 ring-line',
+                active ? 'bg-[#2F2119] text-[#FBF4E9] shadow-[0_8px_18px_-10px_rgba(47,33,25,0.45)]' : 'bg-[#FFFDF9] text-[#6A5546] ring-1 ring-[#EDE0D0]',
               ].join(' ')}
             >
               {option.label}

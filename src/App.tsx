@@ -220,9 +220,9 @@ export default function App() {
                 />
               ) : (
                 <div data-testid="today-loading" className="mt-6 space-y-3">
-                  <div className="skeleton h-44 rounded-card" />
+                  <div className="skeleton h-44 rounded-[28px]" />
                   <div className="skeleton h-14 rounded-[24px]" />
-                  <div className="skeleton h-24 rounded-card" />
+                  <div className="skeleton h-24 rounded-[28px]" />
                 </div>
               )
             ) : null}

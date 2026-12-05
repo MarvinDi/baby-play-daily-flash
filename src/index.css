@@ -96,7 +96,7 @@
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: hsl(var(--border));
   }
 
   html {
@@ -104,7 +104,9 @@
   }
 
   body {
-    @apply bg-paper font-sans text-ink;
+    background-color: #fbf4e9;
+    color: #2f2119;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   }
 
   ::selection {
@@ -120,4 +122,8 @@
   button {
     touch-action: manipulation;
   }
+}
+
+.font-display {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', 'STSong', Georgia, serif;
 }
