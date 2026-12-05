@@ -8,6 +8,23 @@
   --flash-app-safe-area-inset-bottom: 0px;
   --flash-app-safe-area-inset-left: 0px;
   --flash-app-safe-top: var(--flash-app-safe-area-inset-top, 0px);
+
+  --paper: #fbf4e9;
+  --paper-deep: #f4e7d6;
+  --surface: #fffdf9;
+  --surface-muted: #f8f1e6;
+  --ink: #2f2119;
+  --ink-soft: #6a5546;
+  --ink-muted: #7a6452;
+  --clay: #b94e2a;
+  --clay-deep: #8f3a1b;
+  --clay-soft: #f8e3d6;
+  --sage: #25695d;
+  --sage-soft: #ddefe8;
+  --amber: #86531a;
+  --amber-soft: #fbefd9;
+  --line: #ede0d0;
+  --line-strong: #e0cdb8;
 }
 
 @layer base {
@@ -82,7 +99,25 @@
     @apply border-border;
   }
 
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply text-foreground;
+    @apply bg-paper font-sans text-ink;
+  }
+
+  ::selection {
+    background-color: rgba(185, 78, 42, 0.22);
+    color: #2f2119;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--clay);
+    outline-offset: 2px;
+  }
+
+  button {
+    touch-action: manipulation;
   }
 }

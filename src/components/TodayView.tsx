@@ -72,7 +72,7 @@ export function TodayView({
 
       <ShareSection game={game} ageText={ageText} onResult={onShareResult} />
 
-      <p className="mt-5 px-2 text-center text-[11px] leading-relaxed text-[#b09a88]">内容仅供参考，如对宝宝发育有疑问，请咨询儿科医生。</p>
+      <p className="mt-5 px-2 text-center text-[11px] leading-relaxed text-ink-muted">内容仅供参考，如对宝宝发育有疑问，请咨询儿科医生。</p>
     </div>
   );
 }

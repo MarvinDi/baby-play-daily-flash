@@ -18,30 +18,31 @@ export function useRecords(dateKey: string): UseRecordsResult {
   const [tooHard, setTooHard] = useState<string[]>([]);
   const [weekFilled, setWeekFilled] = useState<Record<string, boolean>>({});
   const [revision, setRevision] = useState(0);
-  const aliveRef = useRef(true);
+  const dayAliveRef = useRef(true);
+  const weekAliveRef = useRef(true);
 
   const weekDays = useMemo(() => weekDaysOf(parseDateKey(dateKey) ?? todayLocal()), [dateKey]);
 
   useEffect(() => {
-    aliveRef.current = true;
+    dayAliveRef.current = true;
     void (async () => {
       const [dayCheckins, dayTooHard] = await Promise.all([readCheckin(dateKey), readTooHard(dateKey)]);
-      if (!aliveRef.current) {
+      if (!dayAliveRef.current) {
         return;
       }
       setCheckins(dayCheckins);
       setTooHard(dayTooHard);
     })();
     return () => {
-      aliveRef.current = false;
+      dayAliveRef.current = false;
     };
   }, [dateKey]);
 
   useEffect(() => {
-    aliveRef.current = true;
+    weekAliveRef.current = true;
     void (async () => {
       const lists = await Promise.all(weekDays.map((day) => readCheckin(day.key)));
-      if (!aliveRef.current) {
+      if (!weekAliveRef.current) {
         return;
       }
       const filled: Record<string, boolean> = {};
@@ -51,7 +52,7 @@ export function useRecords(dateKey: string): UseRecordsResult {
       setWeekFilled(filled);
     })();
     return () => {
-      aliveRef.current = false;
+      weekAliveRef.current = false;
     };
   }, [weekDays, revision]);
 

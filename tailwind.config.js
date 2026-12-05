@@ -10,9 +10,60 @@ export default {
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
+  			sm: 'calc(var(--radius) - 4px)',
+  			card: '28px',
+  			panel: '22px',
+  			control: '16px'
+  		},
+  		fontFamily: {
+  			sans: [
+  				'-apple-system',
+  				'BlinkMacSystemFont',
+  				'"PingFang SC"',
+  				'"Hiragino Sans GB"',
+  				'"Microsoft YaHei"',
+  				'"Noto Sans SC"',
+  				'system-ui',
+  				'sans-serif'
+  			],
+  			display: ['"Iowan Old Style"', '"Palatino Linotype"', '"Songti SC"', '"STSong"', 'Georgia', 'serif']
+  		},
+  		boxShadow: {
+  			card: '0 24px 48px -32px rgba(74, 46, 24, 0.45), 0 1px 0 rgba(255, 255, 255, 0.8) inset',
+  			dock: '0 18px 36px -20px rgba(74, 46, 24, 0.45)',
+  			pill: '0 8px 18px -10px rgba(47, 33, 25, 0.45)'
   		},
   		colors: {
+  			paper: {
+  				DEFAULT: '#FBF4E9',
+  				deep: '#F4E7D6'
+  			},
+  			surface: {
+  				DEFAULT: '#FFFDF9',
+  				muted: '#F8F1E6'
+  			},
+  			ink: {
+  				DEFAULT: '#2F2119',
+  				soft: '#6A5546',
+  				muted: '#7A6452'
+  			},
+  			clay: {
+  				DEFAULT: '#B94E2A',
+  				deep: '#8F3A1B',
+  				soft: '#F8E3D6'
+  			},
+  			sage: {
+  				DEFAULT: '#25695D',
+  				soft: '#DDEFE8'
+  			},
+  			amber: {
+  				DEFAULT: '#86531A',
+  				soft: '#FBEFD9'
+  			},
+  			line: {
+  				DEFAULT: '#EDE0D0',
+  				strong: '#E0CDB8'
+  			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
@@ -141,11 +192,31 @@ export default {
   				to: {
   					'background-position': '0% 0%'
   				}
+  			},
+  			'fade-up': {
+  				from: {
+  					opacity: '0',
+  					transform: 'translateY(10px)'
+  				},
+  				to: {
+  					opacity: '1',
+  					transform: 'translateY(0)'
+  				}
+  			},
+  			shimmer: {
+  				'0%': {
+  					'background-position': '-200% 0'
+  				},
+  				'100%': {
+  					'background-position': '200% 0'
+  				}
   			}
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
+  			'fade-up': 'fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both',
+  			shimmer: 'shimmer 1.6s linear infinite',
   			rainbow: 'rainbow var(--speed, 2s) infinite linear',
   			pulse: 'pulse var(--duration) ease-out infinite',
   			rippling: 'rippling var(--duration) ease-out',

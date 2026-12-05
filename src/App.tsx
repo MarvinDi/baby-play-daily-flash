@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { Toaster, toast } from 'sonner';
 import { AppHeader } from '@/components/AppHeader';
 import { LibraryView } from '@/components/LibraryView';
@@ -160,73 +161,75 @@ export default function App() {
   const empty = state !== null ? emptyCopy(state.age) : { title: '正在加载', text: '正在读取本地内容…' };
 
   return (
-    <div id="container" className="app-shell min-h-screen">
-      <div className="mx-auto flex w-full max-w-[560px] flex-col px-4 pb-8">
-        <AppHeader ageText={ageText} dateText={dateText} hint={hint} />
-        <ViewSwitch view={view} onChange={switchView} />
+    <MotionConfig reducedMotion="user">
+      <div id="container" className="app-shell min-h-screen">
+        <div className="mx-auto flex w-full max-w-[560px] flex-col px-4 pb-10 sm:px-6">
+          <AppHeader ageText={ageText} dateText={dateText} hint={hint} />
+          <ViewSwitch view={view} onChange={switchView} />
 
-        <main className="mt-1">
-          {view === 'library' ? (
-            <LibraryView
-              games={library.games}
-              results={library.results}
-              filters={library.filters}
-              active={library.active}
-              onSelect={library.toggleFilter}
-              onSelectSingle={library.selectFilter}
-              onClear={library.clear}
-            />
-          ) : null}
-
-          {view === 'today' ? (
-            state !== null ? (
-              <TodayView
-                game={game}
-                poolSize={state.pool.length}
-                checked={checked}
-                marked={marked}
-                emptyCopy={empty}
-                weekDays={records.weekDays}
-                weekFilled={records.weekFilled}
-                ageText={ageText}
-                settings={{
-                  value: birthdayInput,
-                  max: dateKey,
-                  message: settingsMessage.text,
-                  isError: settingsMessage.isError,
-                  onChange: setBirthdayDraft,
-                  onSave: () => {
-                    void handleSaveBirthday();
-                  },
-                  onReset: () => {
-                    void handleResetBirthday();
-                  },
-                }}
-                onSwap={() => {
-                  void handleSwap();
-                }}
-                onCheckin={() => {
-                  void handleCheckin();
-                }}
-                onTooHard={() => {
-                  void handleTooHard();
-                }}
-                onOpenSettings={openSettings}
-                onShareResult={(message) => {
-                  toast(message);
-                }}
+          <main className="mt-1">
+            {view === 'library' ? (
+              <LibraryView
+                games={library.games}
+                results={library.results}
+                filters={library.filters}
+                active={library.active}
+                onSelect={library.toggleFilter}
+                onSelectSingle={library.selectFilter}
+                onClear={library.clear}
               />
-            ) : (
-              <div data-testid="today-loading" className="mt-6 space-y-3">
-                <div className="h-40 animate-pulse rounded-[26px] bg-white/70" />
-                <div className="h-12 animate-pulse rounded-3xl bg-white/60" />
-                <div className="h-24 animate-pulse rounded-3xl bg-white/50" />
-              </div>
-            )
-          ) : null}
-        </main>
+            ) : null}
+
+            {view === 'today' ? (
+              state !== null ? (
+                <TodayView
+                  game={game}
+                  poolSize={state.pool.length}
+                  checked={checked}
+                  marked={marked}
+                  emptyCopy={empty}
+                  weekDays={records.weekDays}
+                  weekFilled={records.weekFilled}
+                  ageText={ageText}
+                  settings={{
+                    value: birthdayInput,
+                    max: dateKey,
+                    message: settingsMessage.text,
+                    isError: settingsMessage.isError,
+                    onChange: setBirthdayDraft,
+                    onSave: () => {
+                      void handleSaveBirthday();
+                    },
+                    onReset: () => {
+                      void handleResetBirthday();
+                    },
+                  }}
+                  onSwap={() => {
+                    void handleSwap();
+                  }}
+                  onCheckin={() => {
+                    void handleCheckin();
+                  }}
+                  onTooHard={() => {
+                    void handleTooHard();
+                  }}
+                  onOpenSettings={openSettings}
+                  onShareResult={(message) => {
+                    toast(message);
+                  }}
+                />
+              ) : (
+                <div data-testid="today-loading" className="mt-6 space-y-3">
+                  <div className="skeleton h-44 rounded-card" />
+                  <div className="skeleton h-14 rounded-[24px]" />
+                  <div className="skeleton h-24 rounded-card" />
+                </div>
+              )
+            ) : null}
+          </main>
+        </div>
+        <Toaster position="top-center" duration={2000} />
       </div>
-      <Toaster position="top-center" duration={2000} />
-    </div>
+    </MotionConfig>
   );
 }

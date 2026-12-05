@@ -54,123 +54,107 @@ export function BirthdayPicker({ value, max, onCancel, onConfirm }: BirthdayPick
 
   const optionClass = (selected: boolean) =>
     [
-      'flex h-10 w-full shrink-0 items-center justify-center rounded-xl text-[14px] font-medium transition-colors',
-      selected ? 'bg-[#3a2b22] text-white' : 'text-[#6f5c4f]',
+      'relative z-10 flex h-10 w-full shrink-0 snap-center items-center justify-center rounded-xl text-[14px] font-medium transition-colors',
+      selected ? 'bg-ink text-paper shadow-pill' : 'text-ink-soft',
     ].join(' ');
 
   return (
     <div data-testid="birthday-picker" className="fixed inset-0 z-50 flex flex-col justify-end">
-      <button type="button" aria-label="关闭日期选择" data-testid="birthday-picker-backdrop" onClick={onCancel} className="absolute inset-0 bg-[#3a2b22]/35" />
+      <button
+        type="button"
+        aria-label="关闭日期选择"
+        data-testid="birthday-picker-backdrop"
+        onClick={onCancel}
+        className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]"
+      />
       <div
         role="dialog"
         aria-modal="true"
         aria-label="选择宝宝生日"
-        className="birthday-sheet-panel relative rounded-t-[28px] bg-white px-4 pt-3 shadow-[0_-12px_40px_-24px_rgba(58,43,34,0.6)]"
+        className="birthday-sheet-panel relative rounded-t-[30px] border-t border-line bg-surface px-4 pt-2 shadow-[0_-18px_44px_-28px_rgba(47,33,25,0.6)]"
       >
+        <div aria-hidden="true" className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-line-strong" />
+
         <div className="flex items-center justify-between">
           <button
             type="button"
             data-testid="birthday-picker-cancel"
             onClick={onCancel}
-            className="inline-flex h-10 items-center px-1 text-[14px] font-medium text-[#8f7b6b]"
+            className="inline-flex h-11 items-center px-1 text-[14px] font-medium text-ink-muted"
           >
             取消
           </button>
-          <p className="text-[14px] font-semibold text-[#3a2b22]">选择宝宝生日</p>
+          <p className="text-[14px] font-semibold text-ink">选择宝宝生日</p>
           <button
             type="button"
             data-testid="birthday-picker-confirm"
             onClick={() => {
               onConfirm(dateKeyOfParts(draft));
             }}
-            className="inline-flex h-10 items-center px-1 text-[14px] font-semibold text-[#e3764a]"
+            className="inline-flex h-11 items-center px-1 text-[14px] font-semibold text-clay"
           >
             确定
           </button>
         </div>
 
         <div className="mt-2 grid grid-cols-3 gap-2">
-          <div
-            ref={(node) => {
-              columnsRef.current[0] = node;
-            }}
-            className="birthday-column relative h-[200px] overflow-y-auto"
-          >
-            <div className="space-y-1 py-1">
-              {years.map((year) => {
-                const selected = year === draft.year;
-                return (
-                  <button
-                    key={year}
-                    type="button"
-                    data-testid={`birthday-year-${String(year)}`}
-                    data-selected={selected ? 'true' : 'false'}
-                    onClick={() => {
-                      update({ year });
-                    }}
-                    className={optionClass(selected)}
-                  >
-                    {String(year)} 年
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div
-            ref={(node) => {
-              columnsRef.current[1] = node;
-            }}
-            className="birthday-column relative h-[200px] overflow-y-auto"
-          >
-            <div className="space-y-1 py-1">
-              {months.map((month) => {
-                const selected = month === draft.month;
-                return (
-                  <button
-                    key={month}
-                    type="button"
-                    data-testid={`birthday-month-${pad2(month)}`}
-                    data-selected={selected ? 'true' : 'false'}
-                    onClick={() => {
-                      update({ month });
-                    }}
-                    className={optionClass(selected)}
-                  >
-                    {String(month)} 月
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div
-            ref={(node) => {
-              columnsRef.current[2] = node;
-            }}
-            className="birthday-column relative h-[200px] overflow-y-auto"
-          >
-            <div className="space-y-1 py-1">
-              {days.map((day) => {
-                const selected = day === draft.day;
-                return (
-                  <button
-                    key={day}
-                    type="button"
-                    data-testid={`birthday-day-${pad2(day)}`}
-                    data-selected={selected ? 'true' : 'false'}
-                    onClick={() => {
-                      update({ day });
-                    }}
-                    className={optionClass(selected)}
-                  >
-                    {String(day)} 日
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          {[
+            { key: 'year', list: years, render: (year: number) => `${String(year)} 年`, testId: (year: number) => `birthday-year-${String(year)}` },
+            {
+              key: 'month',
+              list: months,
+              render: (month: number) => `${String(month)} 月`,
+              testId: (month: number) => `birthday-month-${pad2(month)}`,
+            },
+            { key: 'day', list: days, render: (day: number) => `${String(day)} 日`, testId: (day: number) => `birthday-day-${pad2(day)}` },
+          ].map((column, columnIndex) => {
+            const selectedValue = columnIndex === 0 ? draft.year : columnIndex === 1 ? draft.month : draft.day;
+            return (
+              <div key={column.key} className="relative">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-2 top-1/2 z-0 h-10 -translate-y-1/2 rounded-xl bg-surface-muted ring-1 ring-line"
+                />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-20 h-7 bg-gradient-to-b from-surface to-transparent" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-7 bg-gradient-to-t from-surface to-transparent" />
+                <div
+                  ref={(node) => {
+                    columnsRef.current[columnIndex] = node;
+                  }}
+                  className="birthday-column relative z-[1] snap-y snap-proximity overflow-y-auto"
+                >
+                  <div className="birthday-column-inner space-y-1">
+                    {column.list.map((item) => {
+                      const selected = item === selectedValue;
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          data-testid={column.testId(item)}
+                          data-selected={selected ? 'true' : 'false'}
+                          onClick={() => {
+                            if (column.key === 'year') {
+                              update({ year: item });
+                            } else if (column.key === 'month') {
+                              update({ month: item });
+                            } else {
+                              update({ day: item });
+                            }
+                          }}
+                          className={optionClass(selected)}
+                        >
+                          {column.render(item)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        <p className="mt-2 text-center text-[11px] text-[#b09a88]">只能选择今天及之前的日期</p>
+        <p className="mt-2 text-center text-[11px] text-ink-muted">只能选择今天及之前的日期</p>
       </div>
     </div>
   );

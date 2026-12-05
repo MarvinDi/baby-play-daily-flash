@@ -20,13 +20,14 @@ export function useToday(dateKey: string): UseTodayResult {
   const [birthday, setBirthday] = useState<Date | null>(null);
   const [birthdayMessage, setBirthdayMessage] = useState('');
   const [state, setState] = useState<TodayGameState | null>(null);
-  const aliveRef = useRef(true);
+  const birthdayAliveRef = useRef(true);
+  const gameAliveRef = useRef(true);
 
   useEffect(() => {
-    aliveRef.current = true;
+    birthdayAliveRef.current = true;
     void (async () => {
       const loaded = await loadBirthday(todayLocal());
-      if (!aliveRef.current) {
+      if (!birthdayAliveRef.current) {
         return;
       }
       setBirthday(loaded.date);
@@ -34,25 +35,25 @@ export function useToday(dateKey: string): UseTodayResult {
       setReady(true);
     })();
     return () => {
-      aliveRef.current = false;
+      birthdayAliveRef.current = false;
     };
   }, []);
 
   useEffect(() => {
-    aliveRef.current = true;
+    gameAliveRef.current = true;
     if (birthday === null) {
       return () => {
-        aliveRef.current = false;
+        gameAliveRef.current = false;
       };
     }
     void (async () => {
       const next = await loadTodayGame(birthday, todayLocal());
-      if (aliveRef.current) {
+      if (gameAliveRef.current) {
         setState(next);
       }
     })();
     return () => {
-      aliveRef.current = false;
+      gameAliveRef.current = false;
     };
   }, [birthday, dateKey]);
 

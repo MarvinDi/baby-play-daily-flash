@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { formatMonthDay, type WeekDay } from '@/domain/date';
 
 type WeekDotsProps = {
@@ -8,30 +9,39 @@ type WeekDotsProps = {
 export function WeekDots({ days, filled }: WeekDotsProps) {
   return (
     <section aria-labelledby="week-title" className="mt-6">
-      <div className="flex items-center justify-between px-1">
-        <h2 id="week-title" className="text-[13px] font-semibold text-[#3a2b22]">
+      <div className="flex items-end justify-between gap-3 px-1">
+        <h2 id="week-title" className="text-[13px] font-semibold text-ink">
           本周打卡
         </h2>
-        <span className="text-[11px] text-[#a5947f]">点亮的格子代表当天已打卡</span>
+        <span className="text-[11px] text-ink-muted">点亮的格子代表当天已打卡</span>
       </div>
-      <div className="mt-3 grid grid-cols-7 gap-1.5">
-        {days.map((day) => {
+      <div className="mt-3 grid grid-cols-7 gap-1 sm:gap-1.5">
+        {days.map((day, index) => {
           const isFilled = Boolean(filled[day.key]);
           return (
-            <div
+            <motion.div
               key={day.key}
+              initial={{ y: 6 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.26, delay: index * 0.03, ease: 'easeOut' }}
               aria-label={`${formatMonthDay(day.date)} 周${day.label}${isFilled ? '，已打卡' : '，未打卡'}`}
               className={[
-                'flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-2.5',
-                isFilled ? 'border-[#f3c9b2] bg-[#fde9dd]' : 'border-[#f0e4d6] bg-white/70',
-                day.isToday ? 'ring-2 ring-[#e3764a]/45' : '',
+                'flex flex-col items-center gap-1 rounded-2xl border px-0.5 py-2 transition-colors',
+                isFilled ? 'border-clay/30 bg-clay-soft' : 'border-line bg-surface/70',
+                day.isToday ? 'ring-2 ring-clay/40' : '',
               ].join(' ')}
             >
-              <span aria-hidden="true" className={['h-2.5 w-2.5 rounded-full', isFilled ? 'bg-[#e3764a]' : 'bg-[#e2d3c3]'].join(' ')} />
-              <span aria-hidden="true" className={['text-[11px] font-medium', day.isToday ? 'text-[#c95f36]' : 'text-[#9a887a]'].join(' ')}>
+              <span aria-hidden="true" className="text-[10px] font-medium text-ink-muted">
                 {day.label}
               </span>
-            </div>
+              <span
+                aria-hidden="true"
+                className={['font-display text-[15px] font-semibold leading-none', isFilled ? 'text-clay-deep' : 'text-ink-soft'].join(' ')}
+              >
+                {day.date.getDate()}
+              </span>
+              <span aria-hidden="true" className={['h-1.5 w-1.5 rounded-full', isFilled ? 'bg-clay' : 'bg-line-strong'].join(' ')} />
+            </motion.div>
           );
         })}
       </div>
