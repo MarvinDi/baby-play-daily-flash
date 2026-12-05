@@ -43,7 +43,11 @@ export function BirthdayPicker({ value, max, onCancel, onConfirm }: BirthdayPick
       }
       const active = node.querySelector('[data-selected="true"]');
       if (active instanceof HTMLElement) {
-        node.scrollTop = Math.max(0, active.offsetTop - node.clientHeight / 2 + active.clientHeight / 2);
+        const top = Math.max(0, active.offsetTop - node.clientHeight / 2 + active.clientHeight / 2);
+        // 打开面板时直接居中，避免从列表顶部平滑滚动造成误判
+        node.style.scrollBehavior = 'auto';
+        node.scrollTop = top;
+        node.style.scrollBehavior = '';
       }
     });
   }, [draft.year, draft.month, draft.day]);
@@ -55,7 +59,7 @@ export function BirthdayPicker({ value, max, onCancel, onConfirm }: BirthdayPick
   const optionClass = (selected: boolean) =>
     [
       'relative z-10 flex h-10 w-full shrink-0 snap-center items-center justify-center rounded-xl text-[14px] font-medium transition-colors',
-      selected ? 'bg-[#2F2119] text-[#FBF4E9] shadow-[0_8px_18px_-10px_rgba(47,33,25,0.45)]' : 'text-[#6A5546]',
+      selected ? 'bg-[#F5D8C4] text-[#8F3A1B] ring-1 ring-[#B05A3B] shadow-[0_4px_12px_-10px_rgba(143,58,27,0.5)]' : 'text-[#6A5546]',
     ].join(' ');
 
   return (
@@ -115,8 +119,8 @@ export function BirthdayPicker({ value, max, onCancel, onConfirm }: BirthdayPick
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-2 top-1/2 z-0 h-10 -translate-y-1/2 rounded-xl bg-[#F8F1E6] ring-1 ring-[#EDE0D0]"
                 />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-20 h-7 bg-gradient-to-b from-surface to-transparent" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-7 bg-gradient-to-t from-surface to-transparent" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-20 h-7 bg-gradient-to-b from-[#FFFDF9] to-transparent" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-7 bg-gradient-to-t from-[#FFFDF9] to-transparent" />
                 <div
                   ref={(node) => {
                     columnsRef.current[columnIndex] = node;
