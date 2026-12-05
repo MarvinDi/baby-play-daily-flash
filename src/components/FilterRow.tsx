@@ -26,7 +26,7 @@ export function FilterRow({ label, group, options, values, mode, onSelect }: Fil
   return (
     <div className="mt-3">
       <p className="px-1 text-[10.5px] font-semibold tracking-[0.16em] text-[#7A6452]">{label}</p>
-      <div className="chip-row mt-2 flex gap-2 overflow-x-auto pb-1 pr-5">
+      <div className="mt-2 flex flex-wrap gap-2">
         {options.map((option) => {
           const active = isActive(option, values, mode);
           return (

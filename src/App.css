@@ -23,17 +23,6 @@
   display: none;
 }
 
-.chip-row {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 22px), transparent 100%);
-  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 22px), transparent 100%);
-}
-
-.chip-row::-webkit-scrollbar {
-  display: none;
-}
-
 .action-dock {
   position: sticky;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
