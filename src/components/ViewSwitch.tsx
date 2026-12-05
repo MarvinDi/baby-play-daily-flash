@@ -39,10 +39,10 @@ export function ViewSwitch({ view, onChange }: ViewSwitchProps) {
               <motion.span
                 layoutId="view-pill"
                 transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                className="absolute inset-0 rounded-full bg-[#2F2119] shadow-[0_8px_18px_-10px_rgba(47,33,25,0.45)]"
+                className="absolute inset-0 rounded-full bg-[#F5D8C4] shadow-[0_6px_14px_-10px_rgba(143,58,27,0.5)] ring-1 ring-[#B05A3B]"
               />
             ) : null}
-            <span className={['relative inline-flex items-center gap-1.5', active ? 'text-[#FBF4E9]' : 'text-[#6A5546]'].join(' ')}>
+            <span className={['relative inline-flex items-center gap-1.5', active ? 'text-[#8F3A1B]' : 'text-[#6A5546]'].join(' ')}>
               <item.Icon aria-hidden="true" className="h-3.5 w-3.5" />
               {item.label}
             </span>

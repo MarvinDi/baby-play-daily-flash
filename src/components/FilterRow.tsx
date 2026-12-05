@@ -40,7 +40,9 @@ export function FilterRow({ label, group, options, values, mode, onSelect }: Fil
               }}
               className={[
                 'inline-flex h-10 shrink-0 items-center rounded-full px-3.5 text-[12px] font-medium transition-all active:scale-[0.97]',
-                active ? 'bg-[#2F2119] text-[#FBF4E9] shadow-[0_8px_18px_-10px_rgba(47,33,25,0.45)]' : 'bg-[#FFFDF9] text-[#6A5546] ring-1 ring-[#EDE0D0]',
+                active
+                  ? 'bg-[#F5D8C4] text-[#8F3A1B] ring-1 ring-[#B05A3B] shadow-[0_4px_12px_-10px_rgba(143,58,27,0.5)]'
+                  : 'bg-[#FFFDF9] text-[#6A5546] ring-1 ring-[#EDE0D0]',
               ].join(' ')}
             >
               {option.label}
